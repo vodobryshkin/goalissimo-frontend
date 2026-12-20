@@ -29,6 +29,9 @@ test('Гостевая главная, меню и возврат с 404', { tim
   t.after(() => request(root, undefined, 'DELETE'))
   const command = (path, data = {}) => request(root + path, data)
   const evaluate = script => command('/execute/sync', { script, args: [] })
+  const key = value => command('/actions', { actions: [{
+    type: 'key', id: 'keyboard', actions: [{ type: 'keyDown', value }, { type: 'keyUp', value }],
+  }] })
   const click = async selector => {
     const element = await command('/element', { using: 'css selector', value: selector })
     await command('/element/' + element['element-6066-11e4-a52e-4f735466cecf'] + '/click')
@@ -45,14 +48,14 @@ test('Гостевая главная, меню и возврат с 404', { tim
     await command('/window/rect', { width: Math.max(800, width), height: 960 })
     await command('/goog/cdp/execute', {
       cmd: 'Emulation.setDeviceMetricsOverride',
-      params: { width, height: 900, deviceScaleFactor: 1, mobile: width < 800 },
+      params: { width, height: width === 1440 ? 745 : 900, deviceScaleFactor: 1, mobile: width < 800 },
     })
     await command('/url', { url: base + '/' })
     await command('/refresh')
     await expectVisible("document.querySelector('h1')?.textContent === 'Футбольные турниры'")
     await evaluate('return document.fonts.ready.then(() => true)')
     assert.equal(await evaluate('return innerWidth'), width)
-    assert.equal(await evaluate('return document.documentElement.scrollWidth'), width)
+    assert.ok(await evaluate('return document.documentElement.scrollWidth <= document.documentElement.clientWidth'))
     assert.ok(await evaluate("return document.querySelector('[aria-current=page]')?.textContent === 'Главная'"))
     assert.ok(await evaluate("return document.body.innerText.includes('Результаты доступны после входа.')"))
     assert.ok(await evaluate("return [...document.links].every(link => link.getAttribute('href') === '/')"))
@@ -61,17 +64,17 @@ test('Гостевая главная, меню и возврат с 404', { tim
     if (width === 1440) {
       assert.equal(await evaluate("return document.querySelector('header').offsetHeight"), 88)
       assert.equal(await evaluate("return document.querySelector('h1').getBoundingClientRect().left"), 64)
+      assert.equal(await evaluate("return document.querySelector('footer').getBoundingClientRect().top"), 577)
       continue
     }
 
     const toggle = 'button[aria-controls=site-menu]'
-    await click(toggle)
+    await key('\uE004')
+    await key('\uE004')
+    await expectVisible("document.activeElement.getAttribute('aria-controls') === 'site-menu'")
+    await key('\uE007')
     await expectVisible("document.querySelector('#site-menu').offsetHeight > 0")
-    await command('/actions', { actions: [{
-      type: 'key', id: 'keyboard', actions: [
-        { type: 'keyDown', value: '\uE00C' }, { type: 'keyUp', value: '\uE00C' },
-      ],
-    }] })
+    await key('\uE00C')
     await expectVisible("document.activeElement.getAttribute('aria-expanded') === 'false'")
     await click(toggle)
     await click('#site-menu a')
@@ -79,7 +82,7 @@ test('Гостевая главная, меню и возврат с 404', { tim
   }
 
   const errors = await command('/se/log', { type: 'browser' })
-  assert.deepEqual(errors.filter(entry => entry.level === 'SEVERE' && !entry.message.includes('/favicon.ico')), [])
+  assert.deepEqual(errors.filter(entry => entry.level === 'SEVERE'), [])
   assert.equal((await fetch(base + '/missing')).status, 404)
   await command('/url', { url: base + '/missing' })
   await expectVisible("document.querySelector('h1')?.textContent === 'Страница не найдена'")
