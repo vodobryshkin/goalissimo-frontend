@@ -1,3 +1,5 @@
+import { HomeView } from '@/views/home'
+
 export default function HomePage() {
-  return <h1>Футбольные турниры</h1>
+  return <HomeView matches={null} />
 }
