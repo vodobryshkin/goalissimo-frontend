@@ -1,0 +1,59 @@
+name: Frontend CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: ESLint and Next.js build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check project files
+        id: project
+        shell: bash
+        run: |
+          if [[ -f package.json && -f package-lock.json ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [[ ! -e package.json && ! -e package-lock.json && ! -d src && ! -d app && ! -d pages ]]; then
+            node --check eslint.config.mjs
+            echo "::notice::Приложение ещё не создано. Проверен только синтаксис eslint.config.mjs. ESLint и сборка пропущены."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Для приложения нужны package.json и package-lock.json в корне репозитория."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v7
+        if: steps.project.outputs.ready == 'true'
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.project.outputs.ready == 'true'
+        run: npm ci
+
+      - name: ESLint
+        if: steps.project.outputs.ready == 'true'
+        run: npm run lint -- --max-warnings=0
+
+      - name: Next.js build
+        if: steps.project.outputs.ready == 'true'
+        run: npm run build

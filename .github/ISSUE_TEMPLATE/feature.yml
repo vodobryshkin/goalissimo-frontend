@@ -1,0 +1,45 @@
+name: Новая функциональность
+description: Добавление нового поведения системы.
+title: "[Функциональность]: "
+labels: ["enhancement"]
+
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какую проблему решаем
+      description: Кто столкнулся с проблемой и чего сейчас не хватает?
+      placeholder: Организатору нужно указать, когда стадион свободен для матчей турнира.
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Предлагаемое поведение
+      description: Опишите сценарий использования и ограничения.
+      placeholder: |
+        Организатор выбирает площадку, дату и время начала и окончания.
+        После сохранения новый интервал появляется в таблице доступности.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Критерии готовности
+      description: Перечислите проверяемые условия завершения задачи.
+      placeholder: |
+        - [ ] Интервал виден в таблице после перезагрузки страницы.
+        - [ ] Если время окончания раньше начала, форма сохраняет ввод и показывает ошибку.
+        - [ ] Сценарий пройден в браузере, экран сверен с макетом Figma.
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: Связанные материалы
+      description: Укажите фрейм Figma, контракт API, пункт плана, родительскую задачу и зависимости, если они есть.
+    validations:
+      required: false

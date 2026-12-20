@@ -1,0 +1,58 @@
+name: Техническая задача
+description: Изменение внутреннего устройства проекта или процесса разработки.
+title: "[Задача]: "
+labels: ["task"]
+
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Тип задачи
+      options:
+        - Рефакторинг
+        - Архитектура и границы слоёв
+        - Интерфейс и доступность
+        - Ручная проверка
+        - CI и сборка
+        - Интеграция с API
+        - Зависимости
+        - Документация
+        - Другое
+    validations:
+      required: true
+
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Зачем это нужно
+      description: Опишите текущую проблему и пользу изменения.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Что нужно сделать
+      description: Укажите затрагиваемые компоненты, границы задачи и порядок подзадач.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Критерии готовности
+      description: Как проверим, что задача выполнена?
+      placeholder: |
+        - [ ] ESLint обнаруживает запрещённый импорт из верхнего слоя.
+        - [ ] Разрешённые импорты проходят проверку.
+        - [ ] Проверка запускается в CI для pull request.
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Зависимости и связанные задачи
+      description: Укажите родительскую issue, блокирующие задачи и связанные PR в порядке слияния.
+    validations:
+      required: false

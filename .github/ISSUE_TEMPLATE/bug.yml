@@ -1,0 +1,57 @@
+name: Сообщение об ошибке
+description: Неправильное поведение приложения или сбой.
+title: "[Ошибка]: "
+labels: ["bug"]
+
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Что произошло
+      description: Опишите проблему и её влияние.
+      placeholder: После возврата из карточки турнира сбрасывается фильтр по городу.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Как воспроизвести
+      description: Укажите страницу, роль пользователя, исходные условия и последовательность действий.
+      placeholder: |
+        1. Открыть список турниров и выбрать Москву.
+        2. Нажать «Подробнее» у любого турнира.
+        3. Нажать «Назад» в браузере.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ожидаемый результат
+      placeholder: В фильтре по-прежнему выбрана Москва, в списке только московские турниры.
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Окружение
+      description: Укажите версию приложения, браузер, устройство и размер окна, если они известны.
+      placeholder: |
+        Коммит:
+        Стенд или команда запуска:
+        Браузер и версия:
+        ОС, устройство и размер окна:
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Логи и дополнительные материалы
+      description: |
+        Приложите скриншот, ссылку на фрейм Figma, сообщение из консоли или HTTP-статус запроса.
+        Удалите пароли, cookie, токены и персональные данные.
+    validations:
+      required: false
