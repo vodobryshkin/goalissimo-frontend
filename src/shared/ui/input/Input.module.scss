@@ -1,0 +1,37 @@
+.field {
+  display: grid;
+  gap: 6px;
+  font-weight: 500;
+
+  input {
+    min-width: 0;
+    height: 44px;
+    padding-inline: 12px;
+    border-radius: 6px;
+    border: 1px solid var(--input-border);
+    color: var(--text);
+    font-weight: 400;
+
+    &:enabled:hover {
+      border-color: var(--primary);
+    }
+
+    &:disabled {
+      background: var(--surface);
+      cursor: not-allowed;
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--attention);
+    }
+  }
+
+  span {
+    font-size: var(--caption-size);
+    color: var(--muted);
+  }
+
+  [role='alert'] {
+    color: var(--attention);
+  }
+}
