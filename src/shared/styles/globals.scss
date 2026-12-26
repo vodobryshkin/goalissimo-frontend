@@ -1,0 +1,52 @@
+:root {
+  --primary: #101f4e;
+  --text: #262626;
+  --muted: #535353;
+  --paper: #fff;
+  --surface: #fdfbf7;
+  --border: #e4dfd8;
+  --input-border: #837d76;
+  --blue-surface: #e9f3f8;
+  --accent: #8eb7d0;
+  --attention: #a1402c;
+  --content-width: 1312px;
+  --gutter: clamp(20px, 4.45vw, 64px);
+  --radius: 10px;
+  --body-size: 15px;
+  --caption-size: 14px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font: var(--body-size) / 1.6 'Inter Variable', sans-serif;
+  overflow-wrap: anywhere;
+}
+
+h1, h2, h3, p, ul {
+  margin: 0;
+}
+
+h1, h2, h3, a {
+  color: var(--primary);
+}
+
+button, input {
+  font: inherit;
+}
+
+button:enabled {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
+}
