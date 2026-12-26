@@ -1,0 +1,35 @@
+.toolbar {
+  --search-width: 336px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 20px;
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    background: var(--paper);
+    box-shadow: var(--surface-shadow);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 22px;
+    text-decoration: none;
+
+    &:hover,
+    &[aria-current] {
+      border-color: var(--primary);
+    }
+
+    &[aria-current] {
+      background: var(--primary);
+      color: var(--paper);
+    }
+  }
+}

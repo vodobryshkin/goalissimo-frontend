@@ -1,0 +1,35 @@
+.page {
+  --section-gap: 24px;
+}
+
+.catalog {
+  display: grid;
+  gap: 16px;
+}
+
+.filters,
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filters {
+  gap: 12px 26px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--blue-surface);
+  box-shadow: var(--surface-shadow);
+}
+
+.filter {
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.filter .choice {
+  padding: 5px 12px;
+  line-height: 20px;
+}

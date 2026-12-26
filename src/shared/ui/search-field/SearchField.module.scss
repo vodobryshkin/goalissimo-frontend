@@ -1,0 +1,56 @@
+.field {
+  position: relative;
+  inline-size: min(100%, var(--search-width, 360px));
+
+  input {
+    inline-size: 100%;
+    min-block-size: 40px;
+    padding: 8px 12px 8px 36px;
+    border: 1px solid var(--input-border);
+    border-radius: 4px;
+    background: var(--paper);
+    box-shadow: var(--surface-shadow);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 20px;
+
+    &::placeholder {
+      color: var(--subtle-text);
+    }
+
+    &:disabled {
+      background: var(--disabled-surface);
+      cursor: not-allowed;
+    }
+  }
+}
+
+.icon {
+  position: absolute;
+  inset: 12px auto auto 12px;
+  inline-size: 16px;
+  block-size: 16px;
+  color: var(--subtle-text);
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+  }
+
+  &::before {
+    inset: 2px 5px 5px 2px;
+    border: 1px solid;
+    border-radius: 50%;
+  }
+
+  &::after {
+    inset: 10px auto auto 10px;
+    inline-size: 5px;
+    block-size: 1px;
+    background: currentColor;
+    transform: rotate(45deg);
+    transform-origin: left center;
+  }
+}
