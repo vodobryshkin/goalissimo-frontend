@@ -6,6 +6,13 @@ import { useRef, useState } from 'react'
 import { Button } from '@/shared/ui'
 import styles from './SiteHeader.module.scss'
 
+const sections = [
+  { href: '/', label: 'Главная' },
+  { href: '/tournaments', label: 'Турниры' },
+  { href: '/matches', label: 'Матчи' },
+  { href: '/statistics', label: 'Статистика' },
+]
+
 export function Navigation() {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
@@ -37,15 +44,15 @@ export function Navigation() {
       </button>
       <div id="site-menu" className={styles.menu} data-open={open}>
         <div className={styles.links}>
-          <Link
-            href="/"
-            aria-current={pathname === '/' ? 'page' : undefined}
-            onClick={() => setOpen(false)}
-          >
-            Главная
-          </Link>
-          {['Турниры', 'Матчи', 'Статистика'].map(label => (
-            <span key={label} aria-disabled="true" title="Раздел пока недоступен">{label}</span>
+          {sections.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={pathname === href ? 'page' : undefined}
+              onClick={() => setOpen(false)}
+            >
+              {label}
+            </Link>
           ))}
         </div>
         <div className={styles.auth}>
