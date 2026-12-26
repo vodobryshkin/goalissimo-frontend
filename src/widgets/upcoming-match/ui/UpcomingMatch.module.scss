@@ -1,0 +1,72 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  min-height: 219px;
+  border-radius: var(--radius);
+  background: var(--blue-surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  line-height: 22px;
+}
+
+.heading, .venue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+
+.heading {
+  color: var(--primary);
+  font-weight: 600;
+
+  h2 {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: inherit;
+  }
+
+  time {
+    background: var(--accent);
+    padding: 3px 9px;
+    border-radius: 5px;
+  }
+}
+
+.teams {
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 6px;
+  color: var(--primary);
+}
+
+.notice {
+  font-size: 17px;
+  line-height: 26px;
+}
+
+.venue {
+  font-size: var(--caption-size);
+  line-height: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+
+  [aria-disabled] {
+    color: var(--primary);
+    font-weight: 600;
+    font-size: var(--body-size);
+    line-height: 32px;
+  }
+}
+
+@media (max-width: 800px) {
+  .panel {
+    min-height: auto;
+    padding: 20px;
+  }
+}
