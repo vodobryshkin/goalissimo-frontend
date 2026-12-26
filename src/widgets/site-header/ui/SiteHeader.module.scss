@@ -9,7 +9,7 @@
 
 .row {
   min-height: 87px;
-  gap: 32px;
+  padding-inline-end: 8px;
   justify-content: space-between;
 }
 
@@ -73,6 +73,7 @@
 @media (max-width: 960px) {
   .row {
     min-height: 71px;
+    padding-inline-end: 0;
     gap: 12px;
   }
 
