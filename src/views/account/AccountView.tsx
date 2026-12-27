@@ -1,13 +1,93 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import { RenewSession } from '@/features/auth'
+import { ChangeAvatar } from '@/features/change-avatar'
 import { roleName, type User } from '@/entities/session'
+import { accountData } from './data'
 import styles from './Account.module.scss'
 
-export function AccountView({ user }: { user: User }) {
+function pageLink(page: number) {
+  return page ? '/account?page=' + (page + 1) : '/account'
+}
+
+export async function AccountView({ user, access, page }: {
+  user: User
+  access: string
+  page: number
+}) {
+  const { memberships, competitions, picture } = await accountData(access, page)
+  if (memberships.expired || competitions.expired || picture.expired) return <RenewSession />
+  const teams = memberships.value
+  const tournaments = competitions.value
+  const retry = <a href={pageLink(page)}>Повторить</a>
+
   return (
     <div className={styles.page}>
       <h1>Личный кабинет</h1>
-      <section className={styles.profile}>
-        <h2>{user.username}</h2>
-        <p>{user.roles.map(roleName).join(' · ')}</p>
+      <div className={styles.overview}>
+        <section className={styles.profile}>
+          <div className={styles.identity}>
+            {picture.value && <Image unoptimized src={picture.value} width={72} height={72} alt="Аватар" />}
+            <div>
+              <h2>{user.username}</h2>
+              <p>{user.roles.map(roleName).join(' · ')}</p>
+            </div>
+          </div>
+          {picture.error && <p role="alert">Аватар. {picture.error} {retry}</p>}
+          <ChangeAvatar />
+        </section>
+        <section className={styles.teams}>
+          <h2>Мои команды</h2>
+          {memberships.error && <p role="alert">{memberships.error} {retry}</p>}
+          {teams && (teams.length ? (
+            <ul>
+              {teams.map(team => (
+                <li key={team.id}>
+                  <strong>{team.title}</strong>
+                  <span>{team.roles.map(roleName).join(' · ')}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <>
+              <h3>Команда пока не привязана</h3>
+              <p>Здесь появятся команды, в которых вы играете или работаете тренером.</p>
+              <Link href="/tournaments">Посмотреть турниры</Link>
+            </>
+          ))}
+        </section>
+      </div>
+      <section>
+        <h2>Мои турниры</h2>
+        <div className={styles.panel}>
+          {competitions.error && <p role="alert">{competitions.error} {retry}</p>}
+          {tournaments && (
+            <>
+              {tournaments.items.length ? (
+                <ul>
+                  {tournaments.items.map(item => (
+                    <li key={item.id}>
+                      <strong>{item.title}</strong>
+                      <span>{item.format}</span>
+                      {item.startDate && <time dateTime={item.startDate}>
+                        {item.startDate.split('-').reverse().join('.')}
+                      </time>}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>{page ? 'На этой странице турниров нет.' : 'У вас пока нет турниров.'}</p>
+              )}
+              {(page > 0 || tournaments.totalPages > 1) && (
+                <nav aria-label="Страницы турниров">
+                  {page > 0 && <Link href={pageLink(page - 1)}>Назад</Link>}
+                  <span>Страница {page + 1}</span>
+                  {page + 1 < tournaments.totalPages && <Link href={pageLink(page + 1)}>Далее</Link>}
+                </nav>
+              )}
+            </>
+          )}
+        </div>
       </section>
     </div>
   )

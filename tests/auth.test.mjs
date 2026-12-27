@@ -56,6 +56,19 @@ test('Регистрация, вход, защищённый кабинет, р�
         if (data.password === 'offline') return req.socket.destroy()
         if (data.username !== user.username || data.password !== 'valid') return reply(401)
         return issue()
+      case 'GET /api/v1/auth/me/avatar':
+        return reply(404)
+      case 'GET /api/v1/teams/mine':
+        return reply(200, [{ id: 7, title: 'Команда' + 'А'.repeat(180), roles: ['ROLE_COACH'] }])
+      case 'GET /api/v1/tournaments/mine?page=0':
+        return reply(200, {
+          page: 0, totalPages: 2, items: [{ id: 2, title: 'Кубок города', format: 'CUP' }],
+        })
+      case 'GET /api/v1/tournaments/mine?page=1':
+        return reply(200, {
+          page: 1, totalPages: 2,
+          items: [{ id: 3, title: 'Лига', format: 'CHAMPIONSHIP', startDate: '2026-12-12' }],
+        })
       case 'GET /api/v1/auth/me':
         if (req.headers.authorization !== 'Bearer test-' + rotations) return reply(401)
         return reply(meStatus, user)
@@ -132,6 +145,11 @@ test('Регистрация, вход, защищённый кабинет, р�
     await has('tester')
     await noOverflow()
   }
+  await has('Кубок города')
+  await click('a[href="/account?page=2"]')
+  await has('12.12.2026')
+  await command('/back')
+  await has('Кубок города')
   meStatus = 403
   await command('/refresh')
   await has('Доступ запрещён')
