@@ -5,9 +5,10 @@
   font-weight: 600;
   line-height: 24px;
   max-width: 100%;
+  box-shadow: var(--surface-shadow);
 
   &:enabled:hover {
-    box-shadow: 0 0 0 2px var(--accent);
+    box-shadow: 0 0 0 2px var(--accent), var(--surface-shadow);
   }
 
   &:enabled:active {

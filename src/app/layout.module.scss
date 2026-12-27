@@ -8,6 +8,10 @@
 .content {
   flex: 1;
   padding-block: clamp(28px, 4vw, 44px) 32px;
+
+  &:has(.sectionContent) {
+    padding-block: 32px 53px;
+  }
 }
 
 .notFound {

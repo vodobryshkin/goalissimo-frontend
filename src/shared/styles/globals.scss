@@ -2,10 +2,13 @@
   --primary: #101f4e;
   --text: #262626;
   --muted: #535353;
+  --subtle-text: #646464;
   --paper: #fff;
   --surface: #fdfbf7;
+  --disabled-surface: #fcfaf6;
   --border: #e4dfd8;
   --input-border: #837d76;
+  --surface-shadow: 0 1px 2px rgb(16 31 78 / 6%), 0 3px 8px rgb(16 31 78 / 3%);
   --blue-surface: #e9f3f8;
   --accent: #8eb7d0;
   --attention: #a1402c;
@@ -26,7 +29,8 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--text);
-  font: var(--body-size) / 1.6 'Inter Variable', sans-serif;
+  font: 400 var(--body-size) / 1.6 'Inter Variable', sans-serif;
+  font-synthesis: none;
   overflow-wrap: anywhere;
 }
 
