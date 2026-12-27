@@ -63,8 +63,13 @@ export function Navigation({ signedIn }: { signedIn: boolean }) {
               <Logout />
             </>
           ) : (
-            <Link href="/login" aria-current={pathname === '/login' ? 'page' : undefined}
-              onClick={() => setOpen(false)}>Вход</Link>
+            <>
+              <Link href="/login" aria-current={pathname === '/login' ? 'page' : undefined}
+                onClick={() => setOpen(false)}>Вход</Link>
+              <Link href="/register" className={styles.register}
+                aria-current={pathname === '/register' ? 'page' : undefined}
+                onClick={() => setOpen(false)}>Регистрация</Link>
+            </>
           )}
         </div>
       </div>
