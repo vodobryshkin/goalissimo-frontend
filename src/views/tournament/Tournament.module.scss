@@ -126,3 +126,13 @@
     tbody th { border-bottom: 0; }
   }
 }
+
+@media (min-width: 701px) and (max-width: 1040px) {
+  .table th:first-child { width: 25%; }
+  .table th, .table td { padding-inline: 8px; }
+}
+
+@media (max-width: 700px) {
+  .table tr { border-bottom: 1px solid var(--border); }
+  .table td { padding-top: 0; border-bottom: 0; }
+}

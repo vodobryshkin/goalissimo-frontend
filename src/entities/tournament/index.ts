@@ -10,3 +10,4 @@ export function value(data: FormData, key: string) {
   return typeof field === 'string' ? field.trim() : ''
 }
 export { type Interval, type Venue, displayTime, moscowTime, withOffset } from './time'
+export type { Fixture } from './schedule'

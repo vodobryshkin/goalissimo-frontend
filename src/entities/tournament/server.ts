@@ -1,7 +1,7 @@
 import 'server-only'
 import { notFound } from 'next/navigation'
 import { apiError, isRecord, readJson } from '@/shared/api/server'
-import { validId, type Team, type Participants } from './index'
+import { validId } from './index'
 
 export function tournamentId(raw: string) {
   const id = Number(raw)
@@ -9,17 +9,20 @@ export function tournamentId(raw: string) {
   return id
 }
 
-export function isTeam(data: unknown): data is Team {
-  return isRecord(data) && validId(data.id) && typeof data.title === 'string' && !!data.title.trim()
-}
-
-export function parseParticipants(data: unknown): Participants | null {
-  if (!isRecord(data) || !Array.isArray(data.participants) || !data.participants.every(isTeam)
-    || !Array.isArray(data.availableTeams) || !data.availableTeams.every(isTeam)) return null
-  return { participants: data.participants, availableTeams: data.availableTeams }
-}
+export { isTeam, parseParticipants } from './team'
+export { parseFixtures, parseDraft } from './schedule'
 
 const errors = new Map([
+  ['SCHEDULE_DRAW_REQUIRED', 'Сначала подтвердите жеребьёвку.'],
+  ['SCHEDULE_CONFLICT', 'Не хватает свободного времени. Добавьте интервалы или уменьшите длительность.'],
+  ['SCHEDULE_SEARCH_LIMIT', 'Не удалось подобрать расписание. Добавьте свободные интервалы.'],
+  ['SCHEDULE_DRAFT_STALE', 'Черновик изменён. Обновите страницу.'],
+  ['SCHEDULE_DRAFT_MATCH_NOT_FOUND', 'В черновике больше нет этого матча.'],
+  ['SCHEDULE_DRAFT_STADIUM_NOT_LINKED', 'Выберите стадион этого турнира.'],
+  ['SCHEDULE_STADIUM_BUSY', 'Стадион занят. Выберите другое время или площадку.'],
+  ['SCHEDULE_TEAM_BUSY', 'Одна из команд уже играет в это время.'],
+  ['SCHEDULE_OUTSIDE_STADIUM_WINDOW', 'Матч не помещается в свободный интервал стадиона.'],
+  ['INVALID_MATCH_DURATION', 'Проверьте длительность матча.'],
   ['STADIUM_IDENTITY_CONFLICT', 'Стадион с такими данными уже существует.'],
   ['STADIUM_OWNER_REQUIRED', 'Изменить данные может только владелец стадиона.'],
   ['STADIUM_WINDOW_NOT_FOUND', 'Интервал изменился. Обновите страницу.'],
