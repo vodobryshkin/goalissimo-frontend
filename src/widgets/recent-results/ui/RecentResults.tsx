@@ -17,7 +17,7 @@ export function RecentResults({ results, caption, guest }: RecentResultsProps) {
         {!guest && results.length > 0 && caption && <p>{caption}</p>}
       </div>
       {guest || !results.length ? (
-        <EmptyState message={guest ? 'Результаты доступны после входа.' : 'Результатов пока нет.'} />
+        <EmptyState message={guest ? 'Результаты доступны после входа.' : 'Результаты пока недоступны.'} />
       ) : (
         <ul className={styles.results}>
           {results.slice(0, 3).map(match => (

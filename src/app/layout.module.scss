@@ -9,6 +9,11 @@
   flex: 1;
   padding-block: clamp(28px, 4vw, 44px) 32px;
 
+  &:has(form[data-auth]) {
+    background: var(--auth-surface);
+    padding-block: 36px 40px;
+  }
+
   &:has(.sectionContent) {
     padding-block: 32px 53px;
   }

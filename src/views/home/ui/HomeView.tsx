@@ -5,6 +5,7 @@ import { Button } from '@/shared/ui'
 import styles from './HomeView.module.scss'
 
 type HomeViewProps = {
+  signedIn: boolean
   matches: {
     upcoming: ScheduledMatch | null
     results: readonly MatchResult[]
@@ -12,7 +13,7 @@ type HomeViewProps = {
   } | null
 }
 
-export function HomeView({ matches }: HomeViewProps) {
+export function HomeView({ matches, signedIn }: HomeViewProps) {
   return (
     <>
       <div className={styles.overview}>
@@ -21,12 +22,12 @@ export function HomeView({ matches }: HomeViewProps) {
           <p>Выберите турнир и узнайте, как подать заявку.</p>
           <Button disabled title="Каталог турниров пока недоступен">Найти турнир</Button>
         </div>
-        <UpcomingMatch match={matches?.upcoming ?? null} guest={!matches} />
+        <UpcomingMatch match={matches?.upcoming ?? null} guest={!signedIn} />
       </div>
       <RecentResults
         results={matches?.results ?? []}
         caption={matches?.resultsCaption}
-        guest={!matches}
+        guest={!signedIn}
       />
     </>
   )

@@ -2,7 +2,7 @@
 
 Цель первой сквозной демонстрации — организатор входит, создаёт турнир, набирает команды, проводит жеребьёвку, задаёт доступность стадиона и публикует расписание. Участник открывает опубликованные матчи. Следующие сценарии расширяют этот путь для тренера, футболиста и судьи.
 
-Работай по [AGENTS.md](AGENTS.md). Каждый пункт ниже — отдельный проверяемый результат. Отмечай выполненное после проверки в браузере. Если доступна только часть экрана, укажи оставшийся пробел. Основа приложения и гостевая главная прошли браузерную приёмку. Ветки первого этапа открыты для ревью.
+Работай по [AGENTS.md](AGENTS.md). Каждый пункт ниже — отдельный проверяемый результат. Отмечай выполненное после проверки в браузере. Если доступна только часть экрана, укажи оставшийся пробел. Основа приложения и гостевая главная прошли браузерную приёмку. Первый этап и гостевые разделы меню вошли в main через [PR #11](https://github.com/vodobryshkin/goalissimo-frontend/pull/11) и [PR #18](https://github.com/vodobryshkin/goalissimo-frontend/pull/18).
 
 ## Источники и ограничения
 
@@ -23,7 +23,7 @@
 - [x] **Команды.** В `package.json` определить `dev` → `next dev`, `lint` → `eslint .`, `build` → `next build`, `start` → `next start`. Проверить `npm ci`, `npm run lint -- --max-warnings=0`, `npm run build`, запуск production-сборки. После появления приложения убрать из CI временную ветку проверки пустого проекта. Убедиться, что на PR прошли реальные шаги ESLint и сборки.
 - [x] **Общий каркас.** Создать русскоязычный layout, шапку, активную навигацию, подвал, кнопки, поля, а также состояния загрузки и ошибки. [Главная](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=10-4) `/` содержит вводный блок, ближайший матч и три карточки результатов при наличии данных. Ссылки «Найти турнир», «Расписание», вход и регистрация должны вести на соответствующие страницы по мере их появления. Не оставлять пустых ссылок.
 
-Дизайн главной при ширине 1440 px — Inter, шапка 88 px, поля по 64 px, ширина содержимого 1312 px, заголовок 52/60 px. Вынести цвета в общие переменные SCSS. Значения для остальных экранов сверять с их фреймами.
+Дизайн главной при ширине 1440 px — Inter, шапка 100 px (88 px в исходном макете), поля по 64 px, ширина содержимого 1312 px, заголовок 52/60 px. Вынести цвета в общие переменные SCSS. Значения для остальных экранов сверять с их фреймами.
 
 | Назначение                                    | Цвета                           |
 |-----------------------------------------------|---------------------------------|
@@ -35,8 +35,19 @@
 
 ## 2. Вход, роли и личный кабинет
 
+[Этап #21](https://github.com/vodobryshkin/goalissimo-frontend/issues/21) разбит на четыре последовательных PR. Каждый следующий направляется в предыдущую ветку до её слияния. Отметки ниже относятся к локальной реализации.
+
+| Задача | Ветка | Результат |
+|---|---|---|
+| [#19](https://github.com/vodobryshkin/goalissimo-frontend/issues/19) | `feature/auth-session` | Вход, защищённая страница, ротация и выход |
+| [#20](https://github.com/vodobryshkin/goalissimo-frontend/issues/20) | `feature/registration` | Регистрация с профилем или без него |
+| [#22](https://github.com/vodobryshkin/goalissimo-frontend/issues/22) | `feature/account` | Роли, команды, турниры и аватар |
+| [#23](https://github.com/vodobryshkin/goalissimo-frontend/issues/23) | `feature/role-applications` | Заявки на роли и решения организатора |
+
+Для проверки используется отдельный экземпляр API `72133b2` с временной БД. В Chrome проверены вход, обновление кабинета, выход и прямой URL гостя. Для отказов, истечения сеанса и смены токенов есть изолированный браузерный тест. Код из письма не запрашивается.
+
 - [ ] [Регистрация](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=63-6716) `/register` → `POST /users/register`. Базовый вариант отправляет `username` и `password`. Для профильного варианта проверить `fullName`, `email`, `gender`, `requestedRole` и соответствующий объект профиля. При смене роли исключать поля прежней роли. После 201 перейти ко входу.
-- [ ] [Вход](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=63-6621) `/login` → `POST /auth/login`. Данные пользователя и роли приходят в теле, `Authorization: Bearer …` и `X-Refresh-Token` — в заголовках. `GET /auth/me` проверяет текущую учётную запись. Для `POST /auth/refresh` и `POST /auth/logout` передавать `{ refreshToken }`. Проверить смену пары токенов и выход с 204.
+- [x] [Вход](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=63-6621) `/login` → `POST /auth/login`. Данные пользователя и роли приходят в теле, `Authorization: Bearer …` и `X-Refresh-Token` — в заголовках. `GET /auth/me` проверяет текущую учётную запись. Для `POST /auth/refresh` и `POST /auth/logout` передавать `{ refreshToken }`. Проверить смену пары токенов и выход с 204.
 - [ ] `/account` — общая основа для [организатора](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=60-2535), [тренера](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=46-2791), [футболиста](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=60-2413), [судьи](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=60-2636) и [участника без команды](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=60-2751). Разделы определяются ролями и реальными связями. Подключить `GET /teams/mine`, `GET /tournaments/mine` и `GET/PUT /auth/me/avatar` с multipart-полем `file` при загрузке.
 - [ ] [Роль на рассмотрении](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=63-6819) — подача через `POST /users/role-applications`, просмотр через `GET /users/role-applications/mine`. Организатор получает `GET /users/role-applications/pending` и отправляет `POST /users/role-applications/{applicationId}/decision` с `approved`. После решения обновить данные сеанса до показа новых прав.
 
@@ -57,6 +68,8 @@
 
 ## 4. Турниры, команды и тренер
 
+В [#15](https://github.com/vodobryshkin/goalissimo-frontend/issues/15) готов маршрут каталога и вид отключённых фильтров. Источник общего списка ещё не согласован.
+
 - [ ] [Список турниров](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=18-51) `/tournaments`, [пример фильтрации](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=125-7756), [обзор кубка](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=122-9849) и [идущая лига](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=23-1058) `/tournaments/[id]`. После согласования API каталога проверить город, формат, совмещение и сброс фильтров, пустую выдачу и возврат из карточки с сохранением фильтров.
 - [ ] [Карточка команды](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=24-2194) `/teams/[id]`. Использовать каталоги `GET /teams` и `GET /players` с `query`, `page`, `size`. Пагинация API начинается с нуля. Тренеру доступны `GET /teams/{teamId}/roster` и `GET/PUT /teams/{teamId}/logo`. Не показывать закрытый состав через чужую учётную запись.
 - [ ] [Подача заявки](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=94-882) → [заявка на рассмотрении](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=94-1183). Выбор из своих команд, `POST T/team-applications` с `teamId`. После успеха исключить двойную отправку. Отличать заявку команды от запроса роли пользователя.
@@ -65,6 +78,8 @@
 **Приёмка.** Войти тренером, подать заявку, открыть доступную команду, изменить состав, проверить 409 при неполном составе и успешное утверждение. После обновления страницы не показывать неподтверждённые статусы как сохранённые.
 
 ## 5. Матчи, судейство и статистика
+
+В [#16](https://github.com/vodobryshkin/goalissimo-frontend/issues/16) и [#17](https://github.com/vodobryshkin/goalissimo-frontend/issues/17) готовы базовые экраны и выбор вкладки в URL. Поиск и загрузка данных ещё не подключены.
 
 - [ ] [Матчи](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=24-2365) `/matches` и [карточка матча](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=24-2448) `/matches/[id]`. Подключить `GET /matches/upcoming` и `GET /matches/results` с независимыми поиском и страницами, `GET M`, `GET M/events`. Использовать те же данные на главной для вошедшего пользователя. Проверить пустой список и возврат из карточки.
 - [ ] [Протокол матча](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=60-3035) `/matches/[id]/protocol`. Организатор назначает судью через `PUT M/referee` с ID профиля судьи. Для событий доступны `GET/POST M/events`, `GET/PATCH/DELETE M/events/{eventId}`. Для результата — `PUT M/result` с `firstTeamScore`, `secondTeamScore`, `result`. Проверить права на конкретный матч, исправление гола, карточку, отмену удаления и конфликт итогового счёта.

@@ -1,5 +1,6 @@
+import { session } from '@/entities/session/server'
 import { HomeView } from '@/views/home'
 
-export default function HomePage() {
-  return <HomeView matches={null} />
+export default async function HomePage() {
+  return <HomeView signedIn={!!await session()} matches={null} />
 }

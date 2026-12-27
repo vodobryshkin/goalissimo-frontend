@@ -2,7 +2,7 @@ import { EmptyState, SearchField } from '@/shared/ui'
 import sections from '@/shared/styles/section.module.scss'
 import styles from './MatchesView.module.scss'
 
-export function MatchesView() {
+export function MatchesView({ signedIn }: { signedIn: boolean }) {
   return (
     <div className={sections.page}>
       <h1 className={sections.title}>Матчи</h1>
@@ -15,7 +15,7 @@ export function MatchesView() {
             disabled
           />
         </div>
-        <EmptyState message="Расписание доступно после входа." />
+        <EmptyState message={signedIn ? 'Расписание пока недоступно.' : 'Расписание доступно после входа.'} />
       </section>
       <section className={styles.list} aria-labelledby="match-results">
         <div className={sections.toolbar}>
@@ -26,7 +26,7 @@ export function MatchesView() {
             disabled
           />
         </div>
-        <EmptyState message="Результаты доступны после входа." />
+        <EmptyState message={signedIn ? 'Результаты пока недоступны.' : 'Результаты доступны после входа.'} />
       </section>
     </div>
   )

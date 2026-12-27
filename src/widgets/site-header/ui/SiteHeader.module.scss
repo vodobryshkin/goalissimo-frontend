@@ -108,8 +108,13 @@
   font-weight: 500;
   color: var(--muted);
 
-  button {
-    padding: 9px 22px;
+  a {
+    font-weight: 600;
+
+    &[aria-current] {
+      text-decoration: underline 3px;
+      text-underline-offset: 7px;
+    }
   }
 }
 

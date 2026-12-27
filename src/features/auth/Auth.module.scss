@@ -1,0 +1,55 @@
+.card {
+  display: grid;
+  gap: 20px;
+  max-width: 480px;
+  margin-inline: auto;
+  padding: clamp(20px, 4vw, 28px);
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--surface-shadow);
+  font-size: var(--caption-size);
+  line-height: 20px;
+
+  h1 {
+    font-size: 32px;
+    line-height: 40px;
+  }
+
+  h1 + p {
+    margin-top: 8px;
+    color: var(--muted);
+  }
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  button {
+    min-height: 44px;
+    font-size: var(--body-size);
+  }
+
+  [role='alert'] {
+    color: var(--attention);
+  }
+}
+
+.logout {
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  padding: 8px 0;
+}
+
+.error {
+  max-width: 180px;
+  font-size: var(--caption-size);
+  color: var(--attention);
+}
