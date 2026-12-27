@@ -64,10 +64,22 @@
 
 ## 3. Организатор — от создания до публикации
 
+[Этап #29](https://github.com/vodobryshkin/goalissimo-frontend/issues/29) подготовлен для последовательных PR. Первая ветка основана на `feature/role-applications` из PR #27, пока кабинет ещё не вошёл в main. Для следующих PR базой служит предыдущая ветка. Зависимости задач в GitHub отражают необходимые функции.
+
+| Задача | Локальная ветка | Результат |
+|---|---|---|
+| [#30](https://github.com/vodobryshkin/goalissimo-frontend/issues/30) | `feature/tournament-teams` | Создание турнира, команды и назначение тренера |
+| [#31](https://github.com/vodobryshkin/goalissimo-frontend/issues/31) | `feature/tournament-draw` | Жеребьёвка и подтверждение |
+| [#32](https://github.com/vodobryshkin/goalissimo-frontend/issues/32) | `feature/tournament-stadiums` | Стадионы и интервалы |
+| [#33](https://github.com/vodobryshkin/goalissimo-frontend/issues/33) | `feature/schedule-draft` | Черновик и перенос |
+| [#34](https://github.com/vodobryshkin/goalissimo-frontend/issues/34) | `feature/schedule-publication` | Публикация и просмотр |
+
+Браузерный сценарий — [tests/tournament.live.mjs](tests/tournament.live.mjs). Сверка новых экранов с Figma отложена из-за лимита доступа. Использованы общие компоненты и стили проекта.
+
 Начать из кабинета организатора. Использовать один турнир и сохранять его ID в маршруте. При возврате на шаг загружать сохранённое состояние. Для демонстрации нужны команды, доступные организатору, и отдельная учётная запись участника.
 
-- [ ] [Создание турнира](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=16-208) `/tournaments/new`. `POST /tournaments` с `title`, `playersPerTeam`, `plannedTeamCount` и `format`. Описание и дата начала необязательны. Для `CUP_WITH_GROUP_STAGE` запросить `groupCount`, для `CUP` и `CHAMPIONSHIP` сбросить его. После 201 открыть управление созданным турниром.
-- [ ] [Команды и заявки](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=23-545) и [команды турнира](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=79-818) `/tournaments/[id]/teams`. `GET T/teams` разделяет участников и доступные команды. `PUT/DELETE T/teams/{teamId}` добавляет или удаляет участника. Показать подтверждение перед удалением и отказ 409 после старта. Создание команды — `POST /teams`, назначение тренера — `PUT /teams/{teamId}/coaches/{coachUserId}`.
+- [x] [Создание турнира](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=16-208) `/tournaments/new`. `POST /tournaments` с `title`, `playersPerTeam`, `plannedTeamCount` и `format`. Описание и дата начала необязательны. Для `CUP_WITH_GROUP_STAGE` запросить `groupCount`, для `CUP` и `CHAMPIONSHIP` сбросить его. После 201 открыть управление созданным турниром.
+- [x] [Команды и заявки](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=23-545) и [команды турнира](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=79-818) `/tournaments/[id]/teams`. `GET T/teams` разделяет участников и доступные команды. `PUT/DELETE T/teams/{teamId}` добавляет или удаляет участника. Показать подтверждение перед удалением и отказ 409 после старта. Создание команды — `POST /teams`, назначение тренера — `PUT /teams/{teamId}/coaches/{coachUserId}`.
 - [ ] [Жеребьёвка](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=79-969) `/tournaments/[id]/draw`. `GET/POST T/draw` для просмотра и запуска. Без рейтингов шаг корзин может отсутствовать. Для текущего `drawId` использовать `PUT T/draw/{drawId}/pots`, `POST T/draw/{drawId}/redraw`, `PUT T/draw/{drawId}/confirmation`. Проверить повторную жеребьёвку, обновление ID и подтверждение групп.
 - [ ] [Доступность стадионов](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=79-1120) `/tournaments/[id]/stadiums`. Показать шаги «Команды → Жеребьёвка → Стадионы → Расписание», сообщение о группах и таблицу площадок. `GET/POST T/stadiums`, `PUT T/stadiums/{stadiumId}`, `POST T/stadiums/{stadiumId}/windows`. Для изменения и удаления использовать `PUT/DELETE …/windows/{originalStart}/{originalEnd}` с исходными границами, закодированными для URL. Передавать часовой сдвиг. Проверить пустое окно, неверный интервал, сохранение и повторное открытие.
 - [ ] [Расписание турнира](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=79-1251) `/tournaments/[id]/schedule/draft`. Для редактируемого черновика использовать `POST T/schedule/drafts` с `durationMinutes` и `GET T/schedule/drafts`. Перенос — `PUT T/schedule/drafts/{draftId}/matches/{matchId}` с `stadiumId` и `start`. Проверить отмену, конфликт и успешное сохранение. Публикация — отдельное подтверждение и `PUT T/schedule/drafts/{draftId}/publication`.

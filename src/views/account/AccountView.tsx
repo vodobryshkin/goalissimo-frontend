@@ -69,6 +69,7 @@ export async function AccountView({ user, access, page }: {
       </div>
       <section>
         <h2>Мои турниры</h2>
+        {organizer && <Link href="/tournaments/new">Создать турнир</Link>}
         <div className={styles.panel}>
           {competitions.error && <p role="alert">{competitions.error} {retry}</p>}
           {tournaments && (
@@ -78,6 +79,7 @@ export async function AccountView({ user, access, page }: {
                   {tournaments.items.map(item => (
                     <li key={item.id}>
                       <strong>{item.title}</strong>
+                      {organizer && <Link href={'/tournaments/' + item.id + '/teams'}>Управление</Link>}
                       <span>{item.format}</span>
                       {item.startDate && <time dateTime={item.startDate}>
                         {item.startDate.split('-').reverse().join('.')}

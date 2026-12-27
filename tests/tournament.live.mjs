@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { test } from 'node:test'
+import { browser } from './browser.mjs'
+
+// Только для пустого локального стенда. Создаёт пользователей и турнир.
+const api = process.env.GOALISSIMO_LIVE_API
+const base = process.env.GOALISSIMO_TEST_URL
+const suffix = randomUUID().slice(0, 8)
+const password = randomUUID()
+
+async function request(path, data, token) {
+  const response = await fetch(api + '/api/v1' + path, {
+    method: data ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: token }) },
+    body: JSON.stringify(data),
+  })
+  assert.ok(response.ok, path + ' ' + response.status)
+  return { body: await response.json(), token: response.headers.get('Authorization') }
+}
+
+async function signIn(client, username) {
+  await client.command('/url', { url: base + '/login' })
+  await client.fill('username', username)
+  await client.fill('password', password)
+  await client.key('\uE007')
+  await client.expectVisible(`document.body.innerText.includes('${username}')`)
+}
+
+test('Подготовка турнира на локальном API', { skip: !api, timeout: 120000 }, async t => {
+  assert.match(api, /^http:\/\/127\.0\.0\.1:\d+$/)
+  assert.match(base, /^http:\/\/127\.0\.0\.1:\d+$/)
+  const organizer = 'owner-' + suffix
+  await request('/users/register', {
+    username: organizer, password, fullName: 'Тест организатора', email: organizer + '@example.org',
+    gender: 'FEMALE', requestedRole: 'ORGANIZER', organizer: {},
+  })
+  const { token } = await request('/auth/login', { username: organizer, password })
+  const client = await browser(t)
+  const { command, evaluate, expectVisible, viewport, fill, click } = client
+  const has = text => expectVisible(`document.body.innerText.includes('${text}')`)
+  const press = async (text, scope = 'main') => {
+    const selector = `[...document.querySelectorAll('${scope} button')].find(b => b.textContent === '${text}' && !b.disabled && b.offsetWidth)`
+    await expectVisible('!!' + selector)
+    await evaluate(selector + '.click()')
+  }
+  const select = (name, value) => evaluate(`const el=document.querySelector('[name=${name}]')
+    el.value='${value}'; el.dispatchEvent(new Event('change', { bubbles: true }))`)
+  const widths = async () => {
+    for (const width of [768, 390, 1440]) {
+      await viewport(width)
+      await expectVisible('document.documentElement.scrollWidth <= innerWidth')
+    }
+  }
+  await viewport(1440)
+  await signIn(client, organizer)
+  await click('a[href="/tournaments/new"]')
+  await has('Создание турнира')
+  await widths()
+  await fill('title', 'Кубок ' + suffix)
+  await fill('playersPerTeam', '5')
+  await fill('plannedTeamCount', '4')
+  for (const format of ['CUP', 'CHAMPIONSHIP']) {
+    await select('format', format)
+    await expectVisible("!document.querySelector('[name=groupCount]')")
+  }
+  await select('format', 'CUP_WITH_GROUP_STAGE')
+  await fill('groupCount', '2')
+  await press('Создать турнир')
+  await has('Доступные команды')
+  const path = await evaluate("return location.pathname.replace(/\\/teams$/, '')")
+  assert.match(path, /^\/tournaments\/\d+$/)
+  const name = 'Клуб ' + suffix
+  await fill('title', name)
+  await press('Создать команду')
+  await has(name)
+  const first = (await request(path + '/teams', undefined, token)).body.availableTeams.find(team => team.title === name)
+  const coach = 'coach-' + suffix
+  const { body: profile } = await request('/users/register', {
+    username: coach, password, fullName: 'Тренер', email: coach + '@example.org', gender: 'MALE',
+    requestedRole: 'COACH', coach: { teamId: first.id, qualificationLevel: 'A' },
+  })
+  const coachLogin = await request('/auth/login', { username: coach, password })
+  const application = await request('/users/role-applications', { role: 'ROLE_COACH' }, coachLogin.token)
+  await request('/users/role-applications/' + application.body.id + '/decision', { approved: true }, token)
+  const teamButton = (title, button) => evaluate(`const row=[...document.querySelectorAll('li')].find(li=>li.innerText.includes('${title}'))
+    row.querySelector('${button}').click()`)
+  await teamButton(name, 'button')
+  await has('Участники · 1')
+  await teamButton(name, 'summary')
+  await fill('coach', String(profile.id))
+  await press('Назначить')
+  await has('Тренер назначен')
+  await press('Исключить')
+  await press('Отмена')
+  await press('Исключить')
+  await press('Подтвердить')
+  await has('Участники · 0')
+  for (let i = 1; i < 4; i++) await request('/teams', { title: name + '-' + i }, token)
+  await command('/refresh')
+  await has(name + '-3')
+  for (let i = 0; i < 4; i++) {
+    await teamButton(name + (i ? '-' + i : '') + ' ·', 'button')
+    await has('Участники · ' + (i + 1))
+  }
+  await widths()
+  const started = await request('/tournaments', {
+    title: 'Прошедший турнир ' + suffix, playersPerTeam: 5, plannedTeamCount: 4,
+    format: 'CUP', startDate: '2020-01-01',
+  }, token)
+  await command('/url', { url: base + '/tournaments/' + started.body.id + '/teams' })
+  await has('Нет доступных команд.')
+  const conflict = await fetch(api + '/api/v1/tournaments/' + started.body.id + '/teams/' + first.id, {
+    method: 'PUT', headers: { Authorization: token },
+  })
+  assert.equal(conflict.status, 409)
+  assert.equal((await conflict.json()).detail, 'TOURNAMENT_ALREADY_STARTED')
+  await command('/back')
+  await has('Участники · 4')
+  const logs = await command('/se/log', { type: 'browser' })
+  assert.deepEqual(logs.filter(entry => entry.level === 'SEVERE'), [])
+})

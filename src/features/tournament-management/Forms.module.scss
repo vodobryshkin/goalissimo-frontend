@@ -1,0 +1,55 @@
+.form, .form fieldset {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.form {
+  align-content: start;
+  font-size: var(--caption-size);
+  color: var(--text);
+
+  fieldset {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    align-items: start;
+  }
+
+  input, select, textarea {
+    min-width: 0;
+    width: 100%;
+  }
+
+  fieldset > label {
+    display: grid;
+    gap: 6px;
+    font-weight: 500;
+  }
+
+  select, textarea {
+    font: inherit;
+    font-weight: 400;
+    min-height: 44px;
+    padding: 8px 12px;
+    background: var(--paper);
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    box-shadow: var(--surface-shadow);
+    color: var(--text);
+  }
+
+  textarea { resize: vertical; }
+  [role='alert'] { color: var(--attention); }
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
