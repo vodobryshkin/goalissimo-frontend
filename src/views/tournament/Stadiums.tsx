@@ -5,6 +5,7 @@ import { displayTime } from '@/entities/tournament'
 import { parseDraw, parseVenues } from '@/entities/tournament/server'
 import { authorize, Failure } from './access'
 import { readStage } from './read'
+import { StageNav } from './StageNav'
 import styles from './Tournament.module.scss'
 
 export async function Stadiums({ id }: { id: number }) {
@@ -20,6 +21,7 @@ export async function Stadiums({ id }: { id: number }) {
   if (!result.value || draw.error) return <Failure path={path} error={result.error || draw.error || 'Нет данных.'} />
   return (
     <>
+      <StageNav id={id} />
       <div className={styles.notice}>
         {draw.value?.phase === 'CONFIRMED' ? 'Жеребьёвка подтверждена.' :
           <Link href={root + '/draw'}>До составления расписания подтвердите жеребьёвку.</Link>}

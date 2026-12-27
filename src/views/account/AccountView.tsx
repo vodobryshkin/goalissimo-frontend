@@ -19,6 +19,7 @@ export async function AccountView({ user, access, page }: {
   page: number
 }) {
   const organizer = user.roles.includes('ROLE_ORGANIZER')
+  const canViewSchedule = organizer || user.roles.includes('ROLE_PLAYER') || user.roles.includes('ROLE_COACH')
   const { memberships, competitions, picture, mine, queue } = await accountData(access, page, organizer)
   const needsRefresh = mine.value?.some(item =>
     item.status === 'APPROVED' && !user.roles.includes('ROLE_' + item.role))
@@ -80,6 +81,7 @@ export async function AccountView({ user, access, page }: {
                     <li key={item.id}>
                       <strong>{item.title}</strong>
                       {organizer && <Link href={'/tournaments/' + item.id + '/teams'}>Управление</Link>}
+                      {canViewSchedule && <Link href={'/tournaments/' + item.id + '/schedule'}>Расписание</Link>}
                       <span>{item.format}</span>
                       {item.startDate && <time dateTime={item.startDate}>
                         {item.startDate.split('-').reverse().join('.')}

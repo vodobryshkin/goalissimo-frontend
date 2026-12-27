@@ -1,5 +1,8 @@
 'use server'
 
+import { redirect } from 'next/navigation'
+import { parseFixtures } from '@/entities/tournament/server'
+import { invalidResponse } from '@/shared/api/server'
 import { validId, value, withOffset } from '@/entities/tournament'
 import { change, invalid } from './api'
 
@@ -15,4 +18,12 @@ export async function moveMatch(id: number, draft: number, match: number, data: 
   if (!validId(id) || !validId(draft) || !validId(match) || !validId(stadiumId) || !start) return invalid
   return (await change(id, '/schedule/drafts/' + draft + '/matches/' + match, 'PUT', 200,
     { stadiumId, start })).error
+}
+
+export async function publish(id: number, draft: number) {
+  if (!validId(id) || !validId(draft)) return invalid
+  const response = await change(id, '/schedule/drafts/' + draft + '/publication', 'PUT', 200)
+  if (response.error) return response.error
+  if (!('result' in response) || !parseFixtures(response.result)) return invalidResponse
+  redirect('/tournaments/' + id + '/schedule')
 }

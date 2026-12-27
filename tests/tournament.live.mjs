@@ -9,9 +9,9 @@ const base = process.env.GOALISSIMO_TEST_URL
 const suffix = randomUUID().slice(0, 8)
 const password = randomUUID()
 
-async function request(path, data, token) {
+async function request(path, data, token, method = data ? 'POST' : 'GET') {
   const response = await fetch(api + '/api/v1' + path, {
-    method: data ? 'POST' : 'GET',
+    method,
     headers: { 'Content-Type': 'application/json', ...(token && { Authorization: token }) },
     body: JSON.stringify(data),
   })
@@ -159,6 +159,9 @@ test('Подготовка турнира на локальном API', { skip: 
   await click('a[href$="/stadiums"]')
   await has('Доступность стадионов')
   await press('Добавить стадион')
+  await press('Отмена')
+  await expectVisible("!document.querySelector('dialog[open]')")
+  await press('Добавить стадион')
   const stadium = 'Арена ' + suffix
   await fill('title', stadium)
   await fill('city', 'Санкт-Петербург')
@@ -204,7 +207,7 @@ test('Подготовка турнира на локальном API', { skip: 
   await widths()
   await press('Перенести матч')
   await time('start', '12')
-  await press('Отмена')
+  await client.key('\uE00C')
   await expectVisible("!document.querySelector('dialog[open]')")
   await press('Перенести матч')
   await expectVisible("document.querySelector('[name=start]')?.value.endsWith('10:00')")
@@ -217,6 +220,103 @@ test('Подготовка турнира на локальном API', { skip: 
   await expectVisible("!document.querySelector('dialog[open]')")
   await command('/refresh')
   await has('12.12.2030, 13:00')
+  const participant = await browser(t)
+  await participant.viewport(1440)
+  await signIn(participant, coach)
+  await participant.click('a[href="' + path + '/schedule"]')
+  await participant.expectVisible("document.body.innerText.includes('Расписание пока не опубликовано')")
+  await participant.command('/url', { url: base + path + '/schedule/draft' })
+  await participant.expectVisible("document.body.innerText.includes('Доступ запрещён')")
+  await participant.command('/back')
+  await participant.expectVisible("document.body.innerText.includes('Расписание пока не опубликовано')")
+  await press('Опубликовать расписание')
+  await press('Отмена')
+  await press('Опубликовать расписание')
+  await press('Подтвердить')
+  await expectVisible("location.pathname === '" + path + "/schedule'")
+  await has('12.12.2030, 13:00')
+  await participant.command('/refresh')
+  await participant.expectVisible("document.body.innerText.includes('12.12.2030, 12:00')")
+  await participant.expectVisible(`document.body.innerText.includes('${stadium}')`)
+  assert.equal(await participant.evaluate("return document.querySelectorAll('tbody tr').length"), 2)
+  assert.equal(await participant.evaluate("return document.querySelectorAll('main button').length"), 0)
+  for (const width of [1440, 768, 390]) {
+    await participant.viewport(width)
+    await participant.expectVisible('document.documentElement.scrollWidth <= innerWidth')
+  }
+  await command('/url', { url: base + path + '/stadiums' })
+  await has('Доступность стадионов')
+  await press('Удалить')
+  await press('Подтвердить')
+  await has('Интервал нужен для уже опубликованного матча')
+  await participant.command('/url', { url: base + '/tournaments/' + started.body.id + '/schedule' })
+  await participant.expectVisible("document.body.innerText.includes('Доступ запрещён')")
+  await command('/url', { url: base + path + '/schedule/draft' })
+  await has('Сформировать черновик')
+  await fill('durationMinutes', '30')
+  await press('Сформировать черновик')
+  await has('Перенести матч')
+  await participant.command('/url', { url: base + path + '/schedule' })
+  await participant.expectVisible("document.body.innerText.includes('12.12.2030, 13:00')")
+  assert.ok(!await participant.evaluate("return document.body.innerText.includes('10:30')"))
+  // Отдельная учётная запись игрока. Для подготовки состава используем API тренера.
+  const player = 'player-' + suffix
+  await request('/users/register', {
+    username: player, password, fullName: player, email: player + '@example.org', gender: 'MALE',
+    requestedRole: 'PLAYER', player: {},
+  })
+  const playerLogin = await request('/auth/login', { username: player, password })
+  const role = await request('/users/role-applications', { role: 'ROLE_PLAYER' }, playerLogin.token)
+  await request('/users/role-applications/' + role.body.id + '/decision', { approved: true }, token)
+  const approvedCoach = await request('/auth/login', { username: coach, password })
+  const roster = '/teams/' + first.id + '/roster'
+  const squad = (await request(roster, undefined, approvedCoach.token)).body
+  const footballer = squad.availablePlayers.find(item => item.displayName === player)
+  assert.ok(footballer)
+  await request(roster + '/' + footballer.id, undefined, approvedCoach.token, 'PUT')
+  const viewer = await browser(t)
+  await signIn(viewer, player)
+  await viewer.command('/url', { url: base + path + '/schedule' })
+  await viewer.expectVisible("document.body.innerText.includes('12.12.2030, 13:00')")
+  await viewer.expectVisible("document.querySelectorAll('tbody tr').length === 2")
+
+  for (const [format, heading] of [['CUP', 'Пара 1'], ['CHAMPIONSHIP', 'Порядок команд']]) {
+    await command('/url', { url: base + '/tournaments/new' })
+    await has('Создание турнира')
+    await fill('title', format + ' ' + suffix)
+    await select('format', format)
+    await fill('playersPerTeam', '5')
+    await fill('plannedTeamCount', '2')
+    await press('Создать турнир')
+    await has('Доступные команды')
+    const other = await evaluate("return location.pathname.slice(0, -6)")
+    await teamButton(name + ' ·', 'button')
+    await has('Участники · 1')
+    await teamButton(name + '-1 ·', 'button')
+    await has('Участники · 2')
+    await click('a[href$="/draw"]')
+    await has('Жеребьёвка ещё не проводилась')
+    await press('Провести жеребьёвку')
+    await has(heading)
+    await press('Подтвердить жеребьёвку')
+    await press('Подтвердить')
+    await has('Жеребьёвка подтверждена')
+    await request(other + '/stadiums', {
+      title: format + ' ' + stadium, city: 'Казань', address: 'Улица Спорта, 2',
+      windows: [{ start: '2031-03-05T09:00:00+03:00', end: '2031-03-05T18:00:00+03:00' }],
+    }, token)
+    await click('a[href$="/schedule/draft"]')
+    await has('Сформировать черновик')
+    await fill('durationMinutes', '45')
+    await press('Сформировать черновик')
+    await has('Перенести матч')
+    await press('Опубликовать расписание')
+    await press('Подтвердить')
+    await expectVisible("location.pathname === '" + other + "/schedule'")
+    await has(format + ' ' + stadium)
+  }
+  const coachLogs = await participant.command('/se/log', { type: 'browser' })
+  assert.deepEqual(coachLogs.filter(entry => entry.level === 'SEVERE'), [])
   const logs = await command('/se/log', { type: 'browser' })
   assert.deepEqual(logs.filter(entry => entry.level === 'SEVERE'), [])
 })
