@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { Loader } from '@/shared/ui'
 import { logout, refreshSession } from './actions'
+import { actionResult } from '@/shared/api/action'
 import styles from './Auth.module.scss'
 
 export function Logout() {
@@ -11,7 +12,7 @@ export function Logout() {
   return (
     <div>
       <button className={styles.logout} disabled={pending} onClick={() => {
-        start(async () => setError(await logout()))
+        start(async () => setError(await actionResult(logout())))
       }}>{pending ? 'Выход…' : 'Выйти'}</button>
       {error && <p className={styles.error} role="alert">{error}</p>}
     </div>
@@ -27,7 +28,7 @@ export function RenewSession() {
     if (started.current) return
     started.current = true
     // Обновление cookie в Server Action повторно рендерит защищённую страницу.
-    start(async () => setError(await refreshSession() ?? 'Не удалось подтвердить сеанс.'))
+    start(async () => setError(await actionResult(refreshSession()) ?? 'Не удалось подтвердить сеанс.'))
   }, [])
 
   if (pending || !error) return <Loader />

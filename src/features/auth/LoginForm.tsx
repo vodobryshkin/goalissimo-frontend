@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { Button, Input } from '@/shared/ui'
 import { login } from './actions'
+import { actionResult } from '@/shared/api/action'
 import styles from './Auth.module.scss'
 
 export function LoginForm() {
@@ -15,7 +16,7 @@ export function LoginForm() {
       if (pending) return
       const data = new FormData(event.currentTarget)
       setError('')
-      start(async () => setError(await login(data)))
+      start(async () => setError(await actionResult(login(data))))
     }}>
       <div>
         <h1>Вход</h1>

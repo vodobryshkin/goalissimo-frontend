@@ -119,3 +119,13 @@
     padding: 18px;
   }
 }
+
+.panel {
+  [role='alert'] {
+    color: var(--attention);
+  }
+
+  li > div:first-child {
+    margin-right: auto;
+  }
+}

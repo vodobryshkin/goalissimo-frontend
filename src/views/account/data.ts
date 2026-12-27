@@ -1,4 +1,5 @@
 import 'server-only'
+import { applications } from '@/entities/role-application/server'
 import { loadPrivate, protectedGet } from '@/entities/session/server'
 import { apiError, invalidResponse, isRecord, unavailable } from '@/shared/api/server'
 
@@ -56,11 +57,13 @@ async function avatar(access: string) {
   return { value: `data:${type};base64,${Buffer.from(bytes).toString('base64')}` }
 }
 
-export async function accountData(access: string, page: number) {
-  const [memberships, competitions, picture] = await Promise.all([
+export async function accountData(access: string, page: number, organizer: boolean) {
+  const [memberships, competitions, picture, mine, queue] = await Promise.all([
     loadPrivate('/teams/mine', access, teams),
     loadPrivate('/tournaments/mine?page=' + page, access, tournaments),
     avatar(access),
+    loadPrivate('/users/role-applications/mine', access, applications),
+    organizer ? loadPrivate('/users/role-applications/pending', access, applications) : null,
   ])
-  return { memberships, competitions, picture }
+  return { memberships, competitions, picture, mine, queue }
 }
