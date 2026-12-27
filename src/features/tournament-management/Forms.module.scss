@@ -53,3 +53,16 @@
 .wide {
   grid-column: 1 / -1;
 }
+
+.dialog {
+  width: min(560px, 100% - 32px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(16px, 4vw, 28px);
+  color: var(--text);
+  box-shadow: var(--surface-shadow);
+  text-align: left;
+
+  h2 { margin-bottom: 20px; }
+  &::backdrop { background: rgb(16 31 78 / 35%); }
+}

@@ -76,3 +76,53 @@
     }
   }
 }
+
+.notice {
+  background: var(--blue-surface);
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  color: var(--primary);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  h2 { margin-right: auto; }
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+
+  th, td {
+    vertical-align: top;
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  thead { background: var(--surface); }
+  th:first-child { width: 38%; }
+  tbody th { font-weight: 400; }
+  p { margin-bottom: 12px; }
+}
+
+.slot {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 700px) {
+  .table {
+    &, tbody, tr, th, td { display: block; }
+    thead { display: none; }
+    th:first-child { width: auto; }
+    th, td { padding: 14px 0; }
+    tbody th { border-bottom: 0; }
+  }
+}
