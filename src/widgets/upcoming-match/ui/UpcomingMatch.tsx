@@ -15,7 +15,7 @@ export function UpcomingMatch({ match, guest }: UpcomingMatchProps) {
       </div>
       {guest || !match ? (
         <p className={styles.notice}>
-          {guest ? 'Расписание матчей доступно после входа.' : 'Ближайших матчей пока нет.'}
+          {guest ? 'Расписание матчей доступно после входа.' : 'Расписание пока недоступно.'}
         </p>
       ) : (
         <>

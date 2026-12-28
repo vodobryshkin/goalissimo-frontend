@@ -27,7 +27,7 @@ const tabs = [
   },
 ]
 
-export function StatisticsView({ tab }: { tab?: string }) {
+export function StatisticsView({ tab, signedIn }: { tab?: string; signedIn: boolean }) {
   const currentTab = tabs.find(({ id }) => id === tab) ?? tabs[0]
 
   return (
@@ -43,7 +43,7 @@ export function StatisticsView({ tab }: { tab?: string }) {
         </nav>
         <SearchField label={currentTab.search} placeholder={currentTab.search} disabled />
       </div>
-      <EmptyState message={currentTab.message} />
+      <EmptyState message={signedIn && currentTab.id !== 'violations' ? 'Статистика пока недоступна.' : currentTab.message} />
     </div>
   )
 }

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useRef, useState } from 'react'
-import { Button } from '@/shared/ui'
+import { Logout } from '@/features/auth'
 import styles from './SiteHeader.module.scss'
 
 const sections = [
@@ -13,7 +13,7 @@ const sections = [
   { href: '/statistics', label: 'Статистика' },
 ]
 
-export function Navigation() {
+export function Navigation({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -56,8 +56,16 @@ export function Navigation() {
           ))}
         </div>
         <div className={styles.auth}>
-          <span aria-disabled="true" title="Вход пока недоступен">Вход</span>
-          <Button variant="secondary" disabled>Регистрация</Button>
+          {signedIn ? (
+            <>
+              <Link href="/account" aria-current={pathname === '/account' ? 'page' : undefined}
+                onClick={() => setOpen(false)}>Личный кабинет</Link>
+              <Logout />
+            </>
+          ) : (
+            <Link href="/login" aria-current={pathname === '/login' ? 'page' : undefined}
+              onClick={() => setOpen(false)}>Вход</Link>
+          )}
         </div>
       </div>
     </nav>

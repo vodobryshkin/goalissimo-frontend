@@ -49,4 +49,4 @@ jobs:
           trap 'kill "$app" "$driver" 2>/dev/null || true' EXIT
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/ -o /dev/null
           curl -fsS --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:9515/status -o /dev/null
-          node --test tests/home.test.mjs
+          node --test tests/*.test.mjs
