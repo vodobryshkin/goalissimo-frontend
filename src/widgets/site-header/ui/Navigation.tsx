@@ -48,7 +48,7 @@ export function Navigation({ signedIn }: { signedIn: boolean }) {
             <Link
               key={href}
               href={href}
-              aria-current={pathname === href ? 'page' : undefined}
+              aria-current={pathname === href ? 'page' : pathname.startsWith(href + '/') ? 'location' : undefined}
               onClick={() => setOpen(false)}
             >
               {label}

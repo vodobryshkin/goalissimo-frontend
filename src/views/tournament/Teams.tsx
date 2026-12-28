@@ -3,6 +3,7 @@ import { RenewSession } from '@/features/auth'
 import { loadPrivate } from '@/entities/session/server'
 import { parseParticipants } from '@/entities/tournament/server'
 import { authorize, Failure } from './access'
+import { StageNav } from './StageNav'
 import styles from './Tournament.module.scss'
 
 export async function Teams({ id }: { id: number }) {
@@ -15,6 +16,7 @@ export async function Teams({ id }: { id: number }) {
   const { participants, availableTeams } = result.value
   return (
     <>
+      <StageNav id={id} />
       <div className={styles.columns}>
         {[participants, availableTeams].map((teams, index) => (
           <section key={index} className={styles.panel}>
