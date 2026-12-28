@@ -8,6 +8,7 @@ const steps = [
   ['teams', 'Команды'],
   ['draw', 'Жеребьёвка'],
   ['stadiums', 'Стадионы'],
+  ['schedule/draft', 'Расписание'],
 ]
 
 export function StageNav({ id }: { id: number }) {
