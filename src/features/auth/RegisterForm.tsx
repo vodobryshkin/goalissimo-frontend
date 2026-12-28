@@ -10,6 +10,7 @@ import styles from './Auth.module.scss'
 
 export function RegisterForm() {
   const [role, setRole] = useState<Profile | ''>('')
+  const [dateEmpty, setDateEmpty] = useState(true)
   const [pending, start] = useTransition()
   const [error, setError] = useState('')
   return (
@@ -34,6 +35,7 @@ export function RegisterForm() {
             <input type="radio" name="requestedRole" value={value} checked={role === value}
               onChange={() => {
                 setRole(isProfile(value) ? value : '')
+                setDateEmpty(true)
                 setError('')
               }} />
             {title}
@@ -44,7 +46,10 @@ export function RegisterForm() {
         <>
           <fieldset className={styles.fields} disabled={pending}>
             <IdentityFields />
-            <ProfileFields key={role} role={role} />
+            <ProfileFields key={role} role={role} floatingLabels={{
+              dateEmpty,
+              onDateChange: event => setDateEmpty(!event.currentTarget.value),
+            }} />
           </fieldset>
           <p className={styles.hint}>
             {role === 'ORGANIZER' ? 'Сервер назначит роль организатора при регистрации.'
