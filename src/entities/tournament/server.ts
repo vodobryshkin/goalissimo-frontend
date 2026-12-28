@@ -20,6 +20,12 @@ export function parseParticipants(data: unknown): Participants | null {
 }
 
 const errors = new Map([
+  ['STADIUM_IDENTITY_CONFLICT', 'Стадион с такими данными уже существует.'],
+  ['STADIUM_OWNER_REQUIRED', 'Изменить данные может только владелец стадиона.'],
+  ['STADIUM_WINDOW_NOT_FOUND', 'Интервал изменился. Обновите страницу.'],
+  ['STADIUM_NOT_LINKED', 'Стадион не привязан к турниру.'],
+  ['INVALID_STADIUM_WINDOW', 'Проверьте границы интервала.'],
+  ['PUBLISHED_MATCH_OUTSIDE_WINDOW', 'Интервал нужен для уже опубликованного матча.'],
   ['DRAW_INSUFFICIENT_TEAMS', 'Нужно минимум две команды на каждую группу.'],
   ['DRAW_POTS_UNSUPPORTED', 'Корзины доступны только для кубка с группами.'],
   ['DRAW_INVALID_RATINGS', 'Укажите рейтинги всех участников или оставьте все поля пустыми.'],
@@ -43,3 +49,4 @@ export async function problem(response: Response | null) {
   return { code, error: errors.get(code) ?? await apiError(response) }
 }
 export { parseDraw } from './draw'
+export { isInterval, parseVenues } from './stadiums'

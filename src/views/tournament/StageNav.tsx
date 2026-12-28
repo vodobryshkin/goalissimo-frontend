@@ -7,6 +7,7 @@ import styles from './Tournament.module.scss'
 const steps = [
   ['teams', 'Команды'],
   ['draw', 'Жеребьёвка'],
+  ['stadiums', 'Стадионы'],
 ]
 
 export function StageNav({ id }: { id: number }) {
