@@ -183,3 +183,17 @@
     padding-top: 20px;
   }
 }
+
+.auth .register {
+  padding: 8px 20px;
+  font-weight: 500;
+  border: 1px solid var(--primary);
+  border-radius: 4px;
+  box-shadow: var(--surface-shadow);
+
+  &:hover, &[aria-current] {
+    background: var(--primary);
+    color: var(--paper);
+    text-decoration: none;
+  }
+}

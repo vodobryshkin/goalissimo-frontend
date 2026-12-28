@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { Button, Input } from '@/shared/ui'
 import { login } from './actions'
@@ -26,6 +27,7 @@ export function LoginForm() {
         placeholder="Введите пароль" required readOnly={pending} />
       {error && <p role="alert">{error}</p>}
       <Button type="submit" loading={pending}>Войти</Button>
+      <p className={styles.switch}>Нет аккаунта? <Link href="/register">Зарегистрироваться</Link></p>
     </form>
   )
 }

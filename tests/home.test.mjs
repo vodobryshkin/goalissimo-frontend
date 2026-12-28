@@ -31,7 +31,7 @@ test('Гостевая главная, переходы по меню и воз�
     assert.ok(await evaluate("return document.body.innerText.includes('Результаты доступны после входа.')"))
     assert.deepEqual(
       await evaluate("return [...document.querySelectorAll('#site-menu a')].map(link => link.getAttribute('href'))"),
-      ['/', ...sections.map(([path]) => path), '/login'],
+      ['/', ...sections.map(([path]) => path), '/login', '/register'],
     )
     await expectNoApiRequests()
 

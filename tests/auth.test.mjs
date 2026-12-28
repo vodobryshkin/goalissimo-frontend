@@ -26,8 +26,9 @@ async function startApp(t, handler) {
   assert.fail('Next.js не отвечает')
 }
 
-test('Вход, защищённый кабинет, ротация токенов и выход', { timeout: 60000 }, async t => {
+test('Регистрация, вход, защищённый кабинет, ротация токенов и выход', { timeout: 60000 }, async t => {
   const user = { id: 1, username: 'tester', roles: ['ROLE_USER', 'ROLE_COACH'] }
+  const registrations = []
   let meStatus = 200
   let rotations = 0
   let loggedOut = false
@@ -45,6 +46,12 @@ test('Вход, защищённый кабинет, ротация токено
       reply(200, user)
     }
     switch (req.method + ' ' + req.url) {
+      case 'POST /api/v1/users/register':
+        registrations.push(data)
+        if (data.username === 'taken') return reply(409, { detail: 'USERNAME_ALREADY_EXISTS' })
+        if (data.username === 'bad') return reply(400, { detail: 'INVALID_REGISTRATION_REQUEST' })
+        if (data.username === 'offline') return req.socket.destroy()
+        return reply(201, { id: user.id, username: data.username })
       case 'POST /api/v1/auth/login':
         if (data.password === 'offline') return req.socket.destroy()
         if (data.username !== user.username || data.password !== 'valid') return reply(401)
@@ -76,6 +83,28 @@ test('Вход, защищённый кабинет, ротация токено
     await expectVisible("location.pathname === '/login' && !!document.querySelector('form')")
     await noOverflow()
   }
+  await click('header a[href="/register"]')
+  await has('Без профиля')
+  await click('input[value="COACH"]')
+  await fill('qualificationLevel', 'A')
+  await click('input[value=""]')
+  await fill('password', 'valid')
+  for (const [name, message] of [
+    ['bad', 'Проверьте введённые данные'],
+    ['offline', 'Сервис недоступен'],
+    ['taken', 'уже занято'],
+  ]) {
+    await fill('username', name)
+    await click(submit)
+    await has(message)
+    assert.equal(await evaluate("return document.querySelector('[name=password]').value"), 'valid')
+  }
+  await fill('username', user.username)
+  await click(submit)
+  await expectVisible("location.pathname === '/login'")
+  assert.deepEqual(registrations.at(-1), { username: user.username, password: 'valid' })
+  assert.equal(registrations.length, 4)
+  assert.ok(!(await get('/cookie')).some(c => c.name.startsWith('goalissimo-')))
   await command('/url', { url: base + '/account' })
   await expectVisible("location.pathname === '/login' && !!document.querySelector('form')")
   await fill('username', user.username)
