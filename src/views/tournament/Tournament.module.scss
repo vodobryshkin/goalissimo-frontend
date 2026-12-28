@@ -53,3 +53,26 @@
   .columns { grid-template-columns: minmax(0, 1fr); }
   .page { gap: 16px; }
 }
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 8px;
+
+  a {
+    text-decoration: none;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: var(--surface-shadow);
+    color: var(--primary);
+
+    &:hover { background: var(--blue-surface); }
+
+    &[aria-current] {
+      background: var(--primary);
+      color: var(--paper);
+      border-color: var(--primary);
+    }
+  }
+}

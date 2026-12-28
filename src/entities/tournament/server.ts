@@ -20,6 +20,12 @@ export function parseParticipants(data: unknown): Participants | null {
 }
 
 const errors = new Map([
+  ['DRAW_INSUFFICIENT_TEAMS', 'Нужно минимум две команды на каждую группу.'],
+  ['DRAW_POTS_UNSUPPORTED', 'Корзины доступны только для кубка с группами.'],
+  ['DRAW_INVALID_RATINGS', 'Укажите рейтинги всех участников или оставьте все поля пустыми.'],
+  ['DRAW_ALREADY_CONFIRMED', 'Жеребьёвка уже подтверждена. Состав менять нельзя.'],
+  ['DRAW_STALE', 'Состав или жеребьёвка изменились. Обновите страницу.'],
+  ['DRAW_POTS_CONFIRMATION_REQUIRED', 'Сначала подтвердите корзины.'],
   ['TOURNAMENT_ALREADY_STARTED', 'Турнир уже начался. Менять участников нельзя.'],
   ['TOURNAMENT_NOT_FOUND', 'Турнир не найден.'],
   ['TOURNAMENT_ORGANIZER_MISMATCH', 'Управлять турниром может только его организатор.'],
@@ -36,3 +42,4 @@ export async function problem(response: Response | null) {
   const code = isRecord(body) && typeof body.detail === 'string' ? body.detail : ''
   return { code, error: errors.get(code) ?? await apiError(response) }
 }
+export { parseDraw } from './draw'
