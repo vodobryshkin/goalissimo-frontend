@@ -7,7 +7,7 @@ export function ProfileFields({ role }: { role: Profile }) {
     <>
       <Input name="heightMeters" label="Рост, м" type="number" step="any" min="0.01" />
       <Input name="weightKilograms" label="Вес, кг" type="number" step="any" min="0.01" />
-      <label className={styles.select}>Ведущая рука
+      <label className={styles.select}>Ведущая сторона
         <select name="handedness">
           <option value="">Не указано</option>
           <option value="LEFT">Левая</option>

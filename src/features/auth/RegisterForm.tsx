@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react'
 import { IdentityFields, isProfile, profiles, ProfileFields, type Profile } from '@/entities/profile'
 import { Button, Input } from '@/shared/ui'
 import { register } from './register'
+import { actionResult } from '@/shared/api/action'
 import styles from './Auth.module.scss'
 
 export function RegisterForm() {
@@ -17,7 +18,7 @@ export function RegisterForm() {
       if (pending) return
       const data = new FormData(event.currentTarget)
       setError('')
-      start(async () => setError(await register(data)))
+      start(async () => setError(await actionResult(register(data))))
     }}>
       <h1>Регистрация</h1>
       <fieldset className={styles.fields} disabled={pending}>

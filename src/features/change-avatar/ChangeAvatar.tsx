@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { Button } from '@/shared/ui'
 import { changeAvatar } from './action'
+import { actionResult } from '@/shared/api/action'
 import styles from './ChangeAvatar.module.scss'
 
 export function ChangeAvatar() {
@@ -19,7 +20,7 @@ export function ChangeAvatar() {
       const form = event.currentTarget
       const data = new FormData(form)
       start(async () => {
-        const message = await changeAvatar(data)
+        const message = await actionResult(changeAvatar(data))
         setError(message)
         if (!message) {
           form.reset()

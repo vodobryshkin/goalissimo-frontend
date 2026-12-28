@@ -3,6 +3,9 @@ import Link from 'next/link'
 import { RenewSession } from '@/features/auth'
 import { ChangeAvatar } from '@/features/change-avatar'
 import { roleName, type User } from '@/entities/session'
+import { RequestRole, ReviewQueue } from '@/features/role-applications'
+import { profiles } from '@/entities/profile'
+import { requestedRoles, statusLabels } from '@/entities/role-application'
 import { accountData } from './data'
 import styles from './Account.module.scss'
 
@@ -15,8 +18,15 @@ export async function AccountView({ user, access, page }: {
   access: string
   page: number
 }) {
-  const { memberships, competitions, picture } = await accountData(access, page)
-  if (memberships.expired || competitions.expired || picture.expired) return <RenewSession />
+  const organizer = user.roles.includes('ROLE_ORGANIZER')
+  const { memberships, competitions, picture, mine, queue } = await accountData(access, page, organizer)
+  const needsRefresh = mine.value?.some(item =>
+    item.status === 'APPROVED' && !user.roles.includes('ROLE_' + item.role))
+  if (memberships.expired || competitions.expired || picture.expired
+    || mine.expired || queue?.expired || needsRefresh) return <RenewSession />
+  const choices = requestedRoles.filter(role =>
+    !user.roles.includes('ROLE_' + role)
+    && !mine.value?.some(item => item.role === role && item.status === 'PENDING'))
   const teams = memberships.value
   const tournaments = competitions.value
   const retry = <a href={pageLink(page)}>Повторить</a>
@@ -89,6 +99,36 @@ export async function AccountView({ user, access, page }: {
           )}
         </div>
       </section>
+      <section>
+        <h2>Мои заявки на роли</h2>
+        <div className={styles.panel}>
+          {mine.error && <p role="alert">{mine.error} {retry}</p>}
+          {mine.value && (
+            <>
+              {mine.value.length ? (
+                <ul aria-live="polite">
+                  {mine.value.map(item => (
+                    <li key={item.id}>
+                      <strong>№{item.id} · {profiles[item.role]}</strong>
+                      <span>{statusLabels[item.status]}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p>Вы пока не подавали заявок.</p>}
+              <RequestRole choices={choices} />
+            </>
+          )}
+        </div>
+      </section>
+      {queue && (
+        <section>
+          <h2>Заявки на рассмотрении</h2>
+          <div className={styles.panel}>
+            {queue.error && <p role="alert">{queue.error} {retry}</p>}
+            {queue.value && <ReviewQueue items={queue.value} userId={user.id} />}
+          </div>
+        </section>
+      )}
     </div>
   )
 }
