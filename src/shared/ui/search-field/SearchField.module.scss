@@ -3,31 +3,14 @@
   inline-size: min(100%, var(--search-width, 360px));
 
   input {
-    inline-size: 100%;
-    min-block-size: 40px;
-    padding: 8px 12px 8px 36px;
-    border: 1px solid var(--input-border);
-    border-radius: 4px;
-    background: var(--paper);
-    box-shadow: var(--surface-shadow);
-    color: var(--text);
-    font-size: 14px;
-    line-height: 20px;
-
-    &::placeholder {
-      color: var(--subtle-text);
-    }
-
-    &:disabled {
-      background: var(--disabled-surface);
-      cursor: not-allowed;
-    }
+    padding-inline-start: 40px;
   }
 }
 
 .icon {
   position: absolute;
-  inset: 12px auto auto 12px;
+  inset: 50% auto auto 14px;
+  transform: translateY(-50%);
   inline-size: 16px;
   block-size: 16px;
   color: var(--subtle-text);

@@ -3,14 +3,13 @@
 import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { IdentityFields, isProfile, profiles, ProfileFields, type Profile } from '@/entities/profile'
-import { Button, Input } from '@/shared/ui'
+import { Button, Choice, Input } from '@/shared/ui'
 import { register } from './register'
 import { actionResult } from '@/shared/api/action'
 import styles from './Auth.module.scss'
 
 export function RegisterForm() {
   const [role, setRole] = useState<Profile | ''>('')
-  const [dateEmpty, setDateEmpty] = useState(true)
   const [pending, start] = useTransition()
   const [error, setError] = useState('')
   return (
@@ -31,25 +30,18 @@ export function RegisterForm() {
       <fieldset className={styles.choices} disabled={pending}>
         <legend>Профиль</legend>
         {Object.entries({ '': 'Без профиля', ...profiles }).map(([value, title]) => (
-          <label key={value}>
-            <input type="radio" name="requestedRole" value={value} checked={role === value}
-              onChange={() => {
-                setRole(isProfile(value) ? value : '')
-                setDateEmpty(true)
-                setError('')
-              }} />
-            {title}
-          </label>
+          <Choice key={value} type="radio" name="requestedRole" label={title} value={value} checked={role === value}
+            onChange={() => {
+              setRole(isProfile(value) ? value : '')
+              setError('')
+            }} />
         ))}
       </fieldset>
       {role && (
         <>
           <fieldset className={styles.fields} disabled={pending}>
             <IdentityFields />
-            <ProfileFields key={role} role={role} floatingLabels={{
-              dateEmpty,
-              onDateChange: event => setDateEmpty(!event.currentTarget.value),
-            }} />
+            <ProfileFields key={role} role={role} />
           </fieldset>
           <p className={styles.hint}>
             {role === 'ORGANIZER' ? 'Сервер назначит роль организатора при регистрации.'
