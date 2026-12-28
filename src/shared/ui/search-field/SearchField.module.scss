@@ -8,19 +8,46 @@
     padding: 8px 12px 8px 36px;
     border: 1px solid var(--input-border);
     border-radius: 4px;
-    background: var(--paper);
+    background-color: var(--paper);
     box-shadow: var(--surface-shadow);
     color: var(--text);
     font-size: 14px;
     line-height: 20px;
+    transition: background-color 220ms ease, border-color 220ms ease;
 
     &::placeholder {
       color: var(--subtle-text);
     }
 
+    @media (hover: hover) {
+      &:enabled:hover {
+        background-color: color-mix(in srgb, var(--text) 4%, var(--paper));
+      }
+    }
+
+    &:enabled:is(:active, :focus) {
+      background-color: var(--paper);
+    }
+
+    &:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
     &:disabled {
-      background: var(--disabled-surface);
+      background-color: var(--disabled-surface);
       cursor: not-allowed;
+    }
+
+    @media (forced-colors: active) {
+      &:focus-visible {
+        outline: 1px solid Highlight;
+        outline-offset: 1px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
     }
   }
 }

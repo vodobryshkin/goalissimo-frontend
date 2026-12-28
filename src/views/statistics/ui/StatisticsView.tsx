@@ -1,49 +1,97 @@
 import Link from 'next/link'
-import { EmptyState, SearchField } from '@/shared/ui'
+import { loadStatistics, loadStatisticsCatalog, type Statistics } from '@/entities/statistics/server'
+import { RenewSession } from '@/features/auth'
+import { forbidden } from '@/shared/api/server'
+import { catalogHref, pageParam, parseCatalogQuery, type SearchParams } from '@/shared/lib/catalog-query'
+import { EmptyState, ErrorState, PageNavigation, SearchForm } from '@/shared/ui'
 import sections from '@/shared/styles/section.module.scss'
 import styles from './StatisticsView.module.scss'
 
 const tabs = [
-  {
-    id: 'teams',
-    title: 'Команды',
-    href: '/statistics',
-    search: 'Поиск по названию команды',
-    message: 'Статистика команд доступна после входа.',
-  },
-  {
-    id: 'players',
-    title: 'Футболисты',
-    href: '/statistics?tab=players',
-    search: 'Поиск по имени футболиста',
-    message: 'Статистика футболистов доступна после входа.',
-  },
-  {
-    id: 'violations',
-    title: 'Нарушения',
-    href: '/statistics?tab=violations',
-    search: 'Поиск по нарушениям',
-    message: 'Данные о нарушениях пока недоступны.',
-  },
-]
+  { id: 'teams', title: 'Команды', search: 'Поиск по названию команды' },
+  { id: 'players', title: 'Футболисты', search: 'Поиск по игроку или команде' },
+  { id: 'violations', title: 'Нарушения', search: 'Поиск по нарушениям' },
+] as const
 
-export function StatisticsView({ tab, signedIn }: { tab?: string; signedIn: boolean }) {
-  const currentTab = tabs.find(({ id }) => id === tab) ?? tabs[0]
+const percent = new Intl.NumberFormat('ru-RU', { style: 'percent', maximumFractionDigits: 2 })
 
+function StatisticsCard({ name, data, error, retryHref }: {
+  name: string
+  data?: Statistics
+  error?: string
+  retryHref: string
+}) {
+  return (
+    <article className={styles.card}>
+      <h2>{name}</h2>
+      {data?.kind === 'team' ? (
+        <>
+          <dl className={styles.metrics}>
+            <div><dt>Матчи</dt><dd>{data.played}</dd></div>
+            <div><dt>Победы</dt><dd>{data.wins}</dd></div>
+          </dl>
+          <dl className={styles.percent}>
+            <dt>Процент побед</dt>
+            <dd>{data.winPercent === null ? '—' : percent.format(data.winPercent / 100)}</dd>
+          </dl>
+          {data.winPercent !== null && (
+            <div className={styles.track} aria-hidden="true">
+              <span style={{ inlineSize: data.winPercent + '%' }} />
+            </div>
+          )}
+        </>
+      ) : data?.kind === 'player' ? (
+        <dl className={styles.metrics}><div><dt>Голы</dt><dd>{data.goals}</dd></div></dl>
+      ) : error && <ErrorState message={error} retryHref={error === forbidden ? undefined : retryHref} />}
+    </article>
+  )
+}
+
+export async function StatisticsView({ access, searchParams }: { access?: string; searchParams: SearchParams }) {
+  const tab = tabs.find(item => item.id === searchParams.tab) ?? tabs[0]
+  const query = parseCatalogQuery(searchParams.query, searchParams.page, 8)
+  const tabParam = tab.id === 'teams' ? '' : tab.id
+  const href = (page: number) => catalogHref('/statistics', {
+    tab: tabParam, query: query.query, page: pageParam(page),
+  })
+  const retryHref = href(query.page)
+  const catalogTab = tab.id === 'violations' ? null : tab.id
+  const catalog = access && catalogTab ? await loadStatisticsCatalog(access, catalogTab, query) : null
+  const page = catalog?.value
+  const rows = access && catalogTab && page ? await Promise.all(page.items.map(async entry => ({
+    ...entry,
+    result: await loadStatistics(access, catalogTab, entry.id),
+  }))) : []
+
+  if (catalog?.expired || rows.some(row => row.result.expired)) return <RenewSession />
   return (
     <div className={sections.page}>
       <h1 className={sections.title}>Статистика</h1>
       <div className={`${sections.toolbar} ${styles.toolbar}`}>
         <nav className={styles.tabs} aria-label="Разделы статистики">
-          {tabs.map(({ id, title, href }) => (
-            <Link key={id} href={href} aria-current={currentTab.id === id ? 'true' : undefined}>
+          {tabs.map(({ id, title }) => (
+            <Link key={id} href={catalogHref('/statistics', { tab: id === 'teams' ? '' : id })}
+              aria-current={tab.id === id ? 'true' : undefined}>
               {title}
             </Link>
           ))}
         </nav>
-        <SearchField label={currentTab.search} placeholder={currentTab.search} disabled />
+        <SearchForm action="/statistics" name="query" query={query.query} label={tab.search}
+          placeholder={tab.search} preserve={{ tab: tabParam }} disabled={!access || !catalogTab} />
       </div>
-      <EmptyState message={signedIn && currentTab.id !== 'violations' ? 'Статистика пока недоступна.' : currentTab.message} />
+      {!catalogTab ? <EmptyState message="Сводка нарушений пока недоступна." />
+        : !access ? <EmptyState message="Статистика доступна после входа."><Link href="/login">Войти</Link></EmptyState>
+        : catalog?.error ? <ErrorState message={catalog.error} retryHref={catalog.error === forbidden ? undefined : retryHref} />
+        : rows.length ? (
+          <ul className={tab.id === 'players' ? `${styles.cards} ${styles.players}` : styles.cards}>
+            {rows.map(row => (
+              <li key={row.id}><StatisticsCard name={row.name} data={row.result.value}
+                error={row.result.error} retryHref={retryHref} /></li>
+            ))}
+          </ul>
+        ) : <EmptyState message={query.query ? 'По запросу ничего не найдено.' : 'Данных пока нет.'} />}
+      {page && <PageNavigation page={page.page} totalPages={page.totalPages}
+        label="Страницы статистики" href={href} />}
     </div>
   )
 }

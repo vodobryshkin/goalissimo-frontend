@@ -1,0 +1,172 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { startApp } from './app.mjs'
+import { browser } from './browser.mjs'
+
+const user = { id: 1, username: 'test-catalog', roles: ['ROLE_USER'] }
+const upcomingMatch = {
+  id: 21,
+  tournament: { id: 1, title: 'Кубок факультета' },
+  firstTeam: { id: 1, title: 'Север' },
+  secondTeam: { id: 2, title: 'Юг' },
+  stadium: { id: 1, title: 'Локальная арена' },
+  start: '2030-12-01T10:00:00Z',
+  end: '2030-12-01T11:00:00Z',
+  score: null,
+}
+const completedMatch = {
+  ...upcomingMatch,
+  id: 10,
+  firstTeam: { id: 3, title: 'Запад' },
+  secondTeam: { id: 4, title: 'Восток' },
+  score: { firstTeamScore: 0, secondTeamScore: 3 },
+}
+
+test('Главная, независимые списки матчей и статистика через API', { timeout: 60000 }, async t => {
+  const calls = []
+  let retry = false
+  let allowSchedule = false
+  const base = await startApp(t, 3121, (req, res) => {
+    const { pathname, searchParams } = new URL(req.url, 'http://127.0.0.1')
+    const index = Number(searchParams.get('page') ?? 0)
+    const query = searchParams.get('query')
+    const size = Number(searchParams.get('size'))
+    const page = (items, totalPages = 1) => ({ items, page: index, totalPages })
+    function reply(status, data) {
+      res.writeHead(status, { 'Content-Type': 'application/json' })
+      res.end(JSON.stringify(data))
+    }
+
+    if (pathname === '/api/v1/auth/login' && req.method === 'POST') {
+      res.setHeader('Authorization', 'Bearer catalog-test')
+      res.setHeader('X-Refresh-Token', 'catalog-test-refresh')
+      return reply(200, user)
+    }
+
+    calls.push({ pathname, query, index, size, method: req.method })
+    if (req.method !== 'GET' || req.headers.authorization !== 'Bearer catalog-test') return reply(401)
+    switch (pathname) {
+      case '/api/v1/auth/me': return reply(200, user)
+      case '/api/v1/auth/me/avatar': return reply(404)
+      case '/api/v1/teams/mine':
+      case '/api/v1/users/role-applications/mine': return reply(200, [])
+      case '/api/v1/tournaments/mine': return reply(200, page([], 0))
+      case '/api/v1/matches/upcoming':
+        if (query === 'закрыто') return reply(403)
+        if (query === 'пусто' || !allowSchedule) return reply(200, page([], 0))
+        if (query === 'Север') return reply(200, page([upcomingMatch, { ...upcomingMatch, id: 23 }]))
+        return reply(200, page([index ? {
+          ...upcomingMatch, id: 22, firstTeam: { id: 5, title: 'Вторая страница' },
+        } : upcomingMatch], 2))
+      case '/api/v1/matches/results':
+        if (query === 'сбой' && !retry) {
+          retry = true
+          return reply(503)
+        }
+        return reply(200, page([completedMatch], 2))
+      case '/api/v1/teams':
+        return reply(200, page([{ id: 1, title: 'Команда без матчей' }, { id: 2, title: 'Северный клуб' }]))
+      case '/api/v1/players':
+        return reply(200, page([{ playerId: 7, displayName: 'Анна ' + 'Иванова'.repeat(30) }]))
+      case '/api/v1/statistics/teams/1':
+        return reply(200, { teamId: 1, played: 0, wins: 0, winPercent: null })
+      case '/api/v1/statistics/teams/2':
+        return reply(200, { teamId: 2, played: 4, wins: 3, winPercent: 75 })
+      case '/api/v1/statistics/players/7': return reply(200, { playerId: 7, goals: 0 })
+      default: return reply(404)
+    }
+  })
+
+  const { command, click, evaluate, expectVisible, fill, viewport } = await browser(t)
+  const open = path => command('/url', { url: base + path })
+  const has = (text, selector = 'main') =>
+    expectVisible(`document.querySelector(${JSON.stringify(selector)})?.innerText.includes(${JSON.stringify(text)})`)
+  const matchCall = (pathname, query, index, size) =>
+    calls.some(call => call.pathname === pathname && call.query === query && call.index === index
+      && call.size === size && call.method === 'GET')
+
+  for (const [path, text] of [
+    ['/', 'Расписание матчей доступно после входа.'],
+    ['/matches', 'Результаты доступны после входа.'],
+    ['/statistics', 'Статистика доступна после входа.'],
+    ['/tournaments', 'Каталог турниров пока недоступен.'],
+  ]) {
+    await open(path)
+    await has(text)
+  }
+  assert.deepEqual(calls, [])
+
+  await open('/login')
+  await fill('username', user.username)
+  await fill('password', 'test')
+  await click('form button[type=submit]')
+  await has(user.username)
+
+  await open('/')
+  await has('Ближайших матчей пока нет.')
+  await has('Запад')
+  allowSchedule = true
+  await command('/refresh')
+  await has('Север — Юг')
+  await has('13:00 МСК')
+  await has('Локальная арена')
+  assert.ok(matchCall('/api/v1/matches/upcoming', '', 0, 1))
+  assert.ok(matchCall('/api/v1/matches/results', '', 0, 3))
+
+  await click('a[href="/matches#upcoming-matches"]')
+  await has('Север')
+  for (const width of [1440, 768, 390]) {
+    await viewport(width)
+    assert.ok(await evaluate('return document.documentElement.scrollWidth <= innerWidth'))
+  }
+  const schedule = 'section[aria-labelledby=upcoming-matches]'
+  const results = 'section[aria-labelledby=match-results]'
+  await click(results + ' nav a:last-child')
+  await has('Страница 2 из 2', results)
+  await click(schedule + ' nav a:last-child')
+  await has('Вторая страница', schedule)
+  await has('Страница 2 из 2', results)
+  await fill('upcomingQuery', 'Север')
+  await click(schedule + ' form button[type=submit]')
+  await has('Север', schedule)
+  assert.ok(matchCall('/api/v1/matches/upcoming', 'Север', 0, 6))
+  assert.ok(matchCall('/api/v1/matches/results', '', 1, 6))
+  await command('/back')
+  await has('Вторая страница', schedule)
+  await command('/forward')
+  await has('Север', schedule)
+
+  await open('/matches?upcomingQuery=пусто&resultsQuery=сбой&resultsPage=2')
+  await has('По запросу матчи не найдены.', schedule)
+  await has('Сервис недоступен.', results)
+  await click(results + ' a[href*="resultsPage=2"]')
+  await has('Запад', results)
+  await has('Страница 2 из 2', results)
+  await open('/matches?upcomingQuery=закрыто')
+  await has('Доступ запрещён.', schedule)
+  await has('Запад', results)
+  assert.equal(await evaluate(`return document.querySelector('${schedule} [role=alert]').parentElement.querySelector('a')`), null)
+
+  await open('/statistics')
+  await has('Команда без матчей')
+  await has('Процент побед')
+  assert.ok(await evaluate(`
+    return [...document.querySelectorAll('main article')].some(card => card.textContent.includes('Команда без матчей')
+      && [...card.querySelectorAll('dd')].map(value => value.textContent).join(',') === '0,0,—')
+  `))
+  await expectVisible("document.querySelector('main').innerText.includes('75')")
+  await click('main a[href="/statistics?tab=players"]')
+  await has('Анна Иванова')
+  await fill('query', 'Анна')
+  await click('main form button[type=submit]')
+  await expectVisible("new URLSearchParams(location.search).get('query') === 'Анна'")
+  await has('Голы')
+  await expectVisible("document.querySelector('main article dd')?.textContent === '0'")
+  assert.ok(matchCall('/api/v1/players', 'Анна', 0, 8))
+  for (const width of [1440, 768, 390]) {
+    await viewport(width)
+    assert.ok(await evaluate('return document.documentElement.scrollWidth <= innerWidth'))
+  }
+  await click('main a[href="/statistics?tab=violations"]')
+  await has('Сводка нарушений пока недоступна.')
+})

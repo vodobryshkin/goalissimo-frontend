@@ -1,4 +1,78 @@
-.list {
+.list, .groups {
   display: grid;
   gap: 16px;
+  min-inline-size: 0;
+}
+
+.day, .resultsDay {
+  display: grid;
+  gap: 12px;
+}
+
+.day {
+  padding: clamp(12px, 2vw, 18px);
+  border-radius: var(--radius);
+  background: var(--surface);
+
+  h3 {
+    color: var(--attention);
+    font-size: 18px;
+  }
+}
+
+.resultsDay h3 {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--blue-surface);
+  font-size: var(--caption-size);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+
+  @media (max-width: 1000px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  block-size: 100%;
+  padding: 16px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--surface-shadow);
+
+  time {
+    justify-self: start;
+    padding: 2px 14px;
+    background: var(--blue-surface);
+    border-radius: 6px;
+    color: var(--primary);
+    font-size: 20px;
+    font-weight: 700;
+  }
+}
+
+.teams {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.venue {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--caption-size);
 }
