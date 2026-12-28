@@ -67,3 +67,15 @@ export async function currentUser(access: string) {
   const user = parseUser(await readJson(response))
   return user ? { user } : { error: invalidResponse }
 }
+
+export async function protectedGet(path: string, access: string) {
+  return api(path, { headers: { Authorization: 'Bearer ' + access } })
+}
+
+export async function loadPrivate<T>(path: string, access: string, parse: (data: unknown) => T | null) {
+  const response = await protectedGet(path, access)
+  if (response?.status === 401) return { expired: true } as const
+  if (response?.status !== 200) return { error: await apiError(response) } as const
+  const value = parse(await readJson(response))
+  return value === null ? { error: invalidResponse } : { value }
+}
