@@ -1,4 +1,4 @@
-import { Input } from '@/shared/ui'
+import { Input, Select } from '@/shared/ui'
 import { moscowTime, type Fixture, type Venue } from '@/entities/tournament'
 import { generate, moveMatch } from './schedule'
 import { ActionForm } from './ActionForm'
@@ -21,13 +21,11 @@ export function MoveMatch({ id, draft, match, venues }: {
 }) {
   return (
     <Editor title="Перенести матч" label="Сохранить" submit={moveMatch.bind(null, id, draft, match.id)}>
-      <label>Стадион
-        <select name="stadiumId" defaultValue={match.stadium.id} required>
-          {venues.map(venue => <option key={venue.stadiumId} value={venue.stadiumId}>
-            {venue.title} · {venue.city}, {venue.address}
-          </option>)}
-        </select>
-      </label>
+      <Select name="stadiumId" label="Стадион" defaultValue={match.stadium.id} required>
+        {venues.map(venue => <option key={venue.stadiumId} value={venue.stadiumId}>
+          {venue.title} · {venue.city}, {venue.address}
+        </option>)}
+      </Select>
       <Input type="datetime-local" label="Новое начало, МСК" name="start"
         defaultValue={moscowTime(match.start)} required />
     </Editor>
