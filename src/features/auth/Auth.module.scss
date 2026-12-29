@@ -1,12 +1,16 @@
 .card {
+  --control-transition: 220ms ease;
+  --control-height: 56px;
+  --control-radius: 14px;
+  --control-hover: color-mix(in srgb, var(--text) 4%, var(--paper));
   display: grid;
-  gap: 20px;
+  gap: 22px;
   max-width: 480px;
   margin-inline: auto;
-  padding: clamp(20px, 4vw, 28px);
+  padding: clamp(20px, 4vw, 36px);
   background: var(--paper);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: var(--surface-shadow);
   font-size: var(--caption-size);
   line-height: 20px;
@@ -21,19 +25,166 @@
     color: var(--muted);
   }
 
-  label {
-    font-size: 13px;
-    font-weight: 600;
+  div:has(> label + input),
+  label:has(> select) {
+    position: relative;
   }
 
-  input {
+  label:has(+ input),
+  label:has(> select) > span {
+    position: absolute;
+    inset: 7px 14px auto;
+    width: fit-content;
+    pointer-events: none;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    transition: color var(--control-transition), font-size var(--control-transition),
+      transform var(--control-transition);
+  }
+
+  label:has(+ input:placeholder-shown:not(:focus)),
+  label:has(> select:not(:is(:focus-within, :open)) option[value='']:checked) > span {
+    font-size: var(--body-size);
+    transform: translateY(13px);
+  }
+
+  label:has(+ input:focus),
+  label:has(> select:is(:focus-within, :open)) > span {
+    color: var(--primary);
+  }
+
+  input:not([type='radio']),
+  select {
     width: 100%;
     min-width: 0;
+    height: var(--control-height);
+    padding-inline: 14px;
+    border: 1px solid var(--input-border);
+    border-radius: var(--control-radius);
+    background-color: var(--paper);
+    color: var(--text);
+    box-shadow: none;
+    font: inherit;
+    font-size: var(--body-size);
+    font-weight: 400;
+    transition: background-color var(--control-transition), border-color var(--control-transition);
+
+    @media (hover: hover) {
+      &:enabled:hover {
+        background-color: var(--control-hover);
+      }
+    }
+
+    &:enabled:focus,
+    &:enabled:active {
+      background-color: var(--paper);
+    }
+
+    &:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    @media (forced-colors: active) {
+      &:focus-visible {
+        outline: 1px solid Highlight;
+        outline-offset: 1px;
+      }
+    }
+
+    &:disabled {
+      background-color: var(--disabled-surface);
+      cursor: not-allowed;
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--attention);
+    }
   }
 
-  button {
-    min-height: 44px;
+  input:not([type='radio']),
+  select {
+    padding-block: 21px 5px;
+  }
+
+  input:not([type='radio']) {
+    &::placeholder {
+      color: var(--muted);
+      opacity: 0;
+      transition: opacity var(--control-transition);
+    }
+
+    &:focus::placeholder {
+      opacity: 1;
+    }
+  }
+
+  select {
+    padding-inline-end: 28px;
+    cursor: pointer;
+
+    option {
+      color: var(--text);
+    }
+  }
+
+  @supports (appearance: base-select) and selector(select::picker(select)) {
+    select {
+      appearance: base-select;
+      padding-inline-end: 14px;
+
+      &::picker-icon {
+        color: var(--muted);
+      }
+
+      &::picker(select) {
+        appearance: base-select;
+        inline-size: anchor-size(width);
+        margin-block: 4px;
+        padding: 0;
+        border: 1px solid var(--input-border);
+        border-radius: var(--control-radius);
+        background-color: var(--paper);
+        box-shadow: var(--surface-shadow);
+      }
+
+      option {
+        min-block-size: var(--control-height);
+        padding: 8px 14px;
+
+        &:checked {
+          background-color: var(--blue-surface);
+        }
+
+        &:is(:hover, :focus-visible) {
+          background-color: var(--control-hover);
+        }
+      }
+    }
+  }
+
+  @supports selector(input::-webkit-datetime-edit) {
+    label:has(+ input[data-empty='true']:not(:focus)) {
+      font-size: var(--body-size);
+      transform: translateY(13px);
+    }
+
+    input[data-empty='true']:not(:focus)::-webkit-datetime-edit {
+      color: transparent;
+    }
+  }
+
+  select:has(option[value='']:checked):not(:is(:focus-within, :open)) {
+    color: transparent;
+  }
+
+  button[type='submit'] {
+    min-height: 48px;
+    border-radius: var(--control-radius);
     font-size: var(--body-size);
+    transition: box-shadow var(--control-transition), transform var(--control-transition);
   }
 
   [role='alert'] {
@@ -55,7 +206,7 @@
 }
 
 .register {
-  max-width: 584px;
+  max-width: 640px;
 
   fieldset {
     min-width: 0;
@@ -84,29 +235,65 @@
   }
 
   label {
+    position: relative;
     flex: 1 0 140px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
     min-height: 44px;
+    padding: 8px 12px;
     border: 1px solid var(--border);
-    border-radius: 6px;
-    font-weight: 400;
+    border-radius: 10px;
+    background-color: var(--paper);
+    font-weight: 500;
     font-size: var(--caption-size);
     cursor: pointer;
+    transition: background-color var(--control-transition), border-color var(--control-transition),
+      box-shadow var(--control-transition);
 
-    &:has(:checked) {
-      background: var(--surface);
-      border-color: var(--attention);
+    @media (hover: hover) {
+      &:hover:has(input:enabled:not(:checked)) {
+        background-color: var(--control-hover);
+      }
+    }
+
+    &:has(input:checked) {
+      background-color: var(--blue-surface);
+      border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+      box-shadow: 0 2px 6px rgb(16 31 78 / 14%);
+    }
+
+    &:active:has(input:enabled:not(:checked)) {
+      background-color: var(--paper);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 1px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    &:has(input:disabled) {
+      cursor: not-allowed;
+      opacity: 0.68;
+    }
+
+    @media (forced-colors: active) {
+      &:has(input:checked) {
+        forced-color-adjust: none;
+        background-color: Highlight;
+        color: HighlightText;
+      }
     }
   }
 
   input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     margin: 0;
-    width: 16px;
-    height: 16px;
-    accent-color: var(--attention);
+    opacity: 0;
+    cursor: inherit;
   }
 }
 
@@ -132,5 +319,11 @@
 @media (max-width: 560px) {
   .fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    --control-transition: 0s;
   }
 }
