@@ -1,6 +1,7 @@
 .card {
   display: grid;
   gap: 8px;
+  background: var(--paper);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--surface-shadow);
@@ -26,4 +27,10 @@
     font-weight: inherit;
     line-height: 24px;
   }
+}
+
+.details {
+  color: var(--muted);
+  font-size: var(--caption-size);
+  font-weight: 400;
 }

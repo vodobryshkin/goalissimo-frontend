@@ -1,33 +1,131 @@
-import { EmptyState, SearchField } from '@/shared/ui'
+import Link from 'next/link'
+import type { ReactNode } from 'react'
+import { matchDay, matchTime, ResultCard, type ScheduledMatch } from '@/entities/match'
+import { loadMatchResults, loadUpcomingMatches } from '@/entities/match/server'
+import { RenewSession } from '@/features/auth'
+import { forbidden } from '@/shared/api/server'
+import type { CatalogPage } from '@/shared/api/page'
+import { catalogHref, pageParam, parseCatalogQuery, type SearchParams } from '@/shared/lib/catalog-query'
+import { EmptyState, ErrorState, PageNavigation, SearchForm } from '@/shared/ui'
 import sections from '@/shared/styles/section.module.scss'
 import styles from './MatchesView.module.scss'
 
-export function MatchesView({ signedIn }: { signedIn: boolean }) {
+const pageSize = 6
+const placeholder = 'Поиск по турниру или команде'
+
+function MatchGroups<T extends ScheduledMatch>({ matches, date, render, results }: {
+  matches: readonly T[]
+  date: (match: T) => string
+  render: (match: T) => ReactNode
+  results?: boolean
+}) {
+  const groups = new Map<string, T[]>()
+  for (const match of matches) {
+    const day = matchDay(date(match))
+    const group = groups.get(day)
+    if (group) group.push(match)
+    else groups.set(day, [match])
+  }
+
+  return (
+    <div className={styles.groups}>
+      {Array.from(groups, ([day, items]) => (
+        <div key={day} className={results ? styles.resultsDay : styles.day}>
+          <h3>{day}</h3>
+          <ul className={styles.cards}>
+            {items.map(match => <li key={match.id}>{render(match)}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function UpcomingCard({ match }: { match: ScheduledMatch }) {
+  return (
+    <article className={styles.card}>
+      <time dateTime={match.start}>{matchTime(match.start)} МСК</time>
+      <p className={styles.teams}>{match.firstTeam}<br />{match.secondTeam}</p>
+      <p className={styles.venue}>{match.competition} · {match.venue}</p>
+    </article>
+  )
+}
+
+function MatchSection({ id, title, access, search, guestMessage, emptyMessage, error, pagination, children }: {
+  id: string
+  title: string
+  access?: string
+  search: { name: string; label: string; query: string; preserve: Record<string, string> }
+  guestMessage: string
+  emptyMessage: string
+  error?: string
+  pagination: {
+    data?: CatalogPage<ScheduledMatch>
+    requestedPage: number
+    label: string
+    href: (page: number) => string
+  }
+  children: ReactNode
+}) {
+  const { data, label, href } = pagination
+
+  return (
+    <section className={styles.list} aria-labelledby={id}>
+      <div className={sections.toolbar}>
+        <h2 className={sections.subtitle} id={id}>{title}</h2>
+        <SearchForm action="/matches" {...search} placeholder={placeholder} disabled={!access} />
+      </div>
+      {!access ? <EmptyState message={guestMessage}><Link href="/login">Войти</Link></EmptyState>
+        : error ? <ErrorState message={error}
+          retryHref={error === forbidden ? undefined : href(pagination.requestedPage)} />
+        : data?.items.length ? children : <EmptyState message={emptyMessage} />}
+      {data && <PageNavigation page={data.page} totalPages={data.totalPages} label={label} href={href} />}
+    </section>
+  )
+}
+
+export async function MatchesView({ access, searchParams }: { access?: string; searchParams: SearchParams }) {
+  const upcoming = parseCatalogQuery(searchParams.upcomingQuery, searchParams.upcomingPage, pageSize)
+  const results = parseCatalogQuery(searchParams.resultsQuery, searchParams.resultsPage, pageSize)
+  const upcomingParams = { upcomingQuery: upcoming.query, upcomingPage: pageParam(upcoming.page) }
+  const resultsParams = { resultsQuery: results.query, resultsPage: pageParam(results.page) }
+  const [schedule, completed] = access ? await Promise.all([
+    loadUpcomingMatches(access, upcoming),
+    loadMatchResults(access, results),
+  ]) : [null, null]
+
+  if (schedule?.expired || completed?.expired) return <RenewSession />
   return (
     <div className={sections.page}>
       <h1 className={sections.title}>Матчи</h1>
-      <section className={styles.list} aria-labelledby="upcoming-matches">
-        <div className={sections.toolbar}>
-          <h2 className={sections.subtitle} id="upcoming-matches">Расписание на ближайшие дни</h2>
-          <SearchField
-            label="Поиск по расписанию"
-            placeholder="Поиск по турниру или команде"
-            disabled
-          />
-        </div>
-        <EmptyState message={signedIn ? 'Расписание пока недоступно.' : 'Расписание доступно после входа.'} />
-      </section>
-      <section className={styles.list} aria-labelledby="match-results">
-        <div className={sections.toolbar}>
-          <h2 className={sections.subtitle} id="match-results">Результаты</h2>
-          <SearchField
-            label="Поиск по результатам"
-            placeholder="Поиск по турниру или команде"
-            disabled
-          />
-        </div>
-        <EmptyState message={signedIn ? 'Результаты пока недоступны.' : 'Результаты доступны после входа.'} />
-      </section>
+      <MatchSection id="upcoming-matches" title="Расписание на ближайшие дни" access={access}
+        search={{ name: 'upcomingQuery', label: 'Поиск по расписанию', query: upcoming.query, preserve: resultsParams }}
+        guestMessage="Расписание доступно после входа."
+        emptyMessage={upcoming.query ? 'По запросу матчи не найдены.' : 'Ближайших матчей пока нет.'}
+        error={schedule?.error}
+        pagination={{
+          data: schedule?.value,
+          requestedPage: upcoming.page,
+          label: 'Страницы расписания',
+          href: page => catalogHref('/matches', { ...upcomingParams, ...resultsParams, upcomingPage: pageParam(page) }),
+        }}>
+        {schedule?.value && <MatchGroups matches={schedule.value.items} date={match => match.start}
+          render={match => <UpcomingCard match={match} />} />}
+      </MatchSection>
+      <MatchSection id="match-results" title="Результаты" access={access}
+        search={{ name: 'resultsQuery', label: 'Поиск по результатам', query: results.query, preserve: upcomingParams }}
+        guestMessage="Результаты доступны после входа."
+        emptyMessage={results.query ? 'По запросу результаты не найдены.' : 'Подтверждённых результатов пока нет.'}
+        error={completed?.error}
+        pagination={{
+          data: completed?.value,
+          requestedPage: results.page,
+          label: 'Страницы результатов',
+          href: page => catalogHref('/matches', { ...upcomingParams, ...resultsParams, resultsPage: pageParam(page) }),
+        }}>
+        {completed?.value && <MatchGroups results matches={completed.value.items} date={match => match.end}
+          render={match => <ResultCard match={match} />} />}
+      </MatchSection>
     </div>
   )
 }

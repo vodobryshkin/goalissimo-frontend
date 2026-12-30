@@ -1,19 +1,18 @@
-import { UpcomingMatch } from '@/widgets/upcoming-match'
-import { RecentResults } from '@/widgets/recent-results'
-import type { MatchResult, ScheduledMatch } from '@/entities/match'
+import { loadMatchResults, loadUpcomingMatches } from '@/entities/match/server'
+import { RenewSession } from '@/features/auth'
+import { forbidden } from '@/shared/api/server'
 import { Button } from '@/shared/ui'
+import { RecentResults } from '@/widgets/recent-results'
+import { UpcomingMatch } from '@/widgets/upcoming-match'
 import styles from './HomeView.module.scss'
 
-type HomeViewProps = {
-  signedIn: boolean
-  matches: {
-    upcoming: ScheduledMatch | null
-    results: readonly MatchResult[]
-    resultsCaption?: string
-  } | null
-}
+export async function HomeView({ access }: { access?: string }) {
+  const [upcoming, results] = access ? await Promise.all([
+    loadUpcomingMatches(access, { query: '', page: 0, size: 1 }),
+    loadMatchResults(access, { query: '', page: 0, size: 3 }),
+  ]) : [null, null]
 
-export function HomeView({ matches, signedIn }: HomeViewProps) {
+  if (upcoming?.expired || results?.expired) return <RenewSession />
   return (
     <>
       <div className={styles.overview}>
@@ -22,13 +21,11 @@ export function HomeView({ matches, signedIn }: HomeViewProps) {
           <p>Выберите турнир и узнайте, как подать заявку.</p>
           <Button disabled title="Каталог турниров пока недоступен">Найти турнир</Button>
         </div>
-        <UpcomingMatch match={matches?.upcoming ?? null} guest={!signedIn} />
+        <UpcomingMatch match={upcoming?.value?.items[0] ?? null} guest={!access}
+          error={upcoming?.error} retryHref={upcoming?.error === forbidden ? undefined : '/'} />
       </div>
-      <RecentResults
-        results={matches?.results ?? []}
-        caption={matches?.resultsCaption}
-        guest={!signedIn}
-      />
+      <RecentResults results={results?.value?.items ?? []} guest={!access}
+        error={results?.error} retryHref={results?.error === forbidden ? undefined : '/'} />
     </>
   )
 }
