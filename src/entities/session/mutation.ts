@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { api, forbidden, trustedOrigin, unavailable } from '@/shared/api/server'
 import { renew, session } from './server'
 
-export async function mutate(path: string, method: 'PUT' | 'DELETE' | 'POST', body?: object) {
+export async function mutate(path: string, method: 'PUT' | 'DELETE' | 'POST' | 'PATCH', body?: object) {
   if (!await trustedOrigin()) return { error: forbidden }
   const tokens = await session()
   if (!tokens) redirect('/login')

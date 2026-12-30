@@ -49,6 +49,12 @@
   }
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .list {
   list-style: none;
   padding: 0;
@@ -59,7 +65,7 @@
 
   li {
     display: grid;
-    grid-template-columns: 1fr 3fr auto;
+    grid-template-columns: minmax(140px, 1fr) minmax(0, 3fr) auto;
     align-items: center;
     gap: 8px 24px;
     padding: 16px;
