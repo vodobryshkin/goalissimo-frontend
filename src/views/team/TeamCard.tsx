@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { RenewSession } from '@/features/auth'
+import { TournamentNumber } from '@/features/team-application'
 import { RosterRows } from '@/features/edit-roster'
 import { ChangeImage } from '@/features/change-image'
 import { privateImage } from '@/entities/session/image'
@@ -68,6 +69,10 @@ export async function TeamCard({ id, filter }: { id: number; filter: Search }) {
         </div>
         {!squad.value.players.length && <p>В составе пока нет футболистов.</p>}
         <RosterRows team={id} players={squad.value.players} />
+        <details>
+          <summary>Состав на турнир</summary>
+          <TournamentNumber team={id} />
+        </details>
       </section>}
     </div>
   )
