@@ -1,8 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Input, Select, Textarea } from '@/shared/ui'
-import { ActionForm } from './ActionForm'
+import { ActionForm, Input, Select, Textarea } from '@/shared/ui'
 import { createTournament } from './teams'
 import styles from './Forms.module.scss'
 

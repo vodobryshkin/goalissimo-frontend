@@ -1,8 +1,6 @@
-import { Input, Select } from '@/shared/ui'
+import { ActionForm, Editor, Input, Select } from '@/shared/ui'
 import { moscowTime, type Fixture, type Venue } from '@/entities/tournament'
 import { generate, moveMatch } from './schedule'
-import { ActionForm } from './ActionForm'
-import { Editor } from './Editor'
 
 export function GenerateDraft({ id, replace }: { id: number; replace: boolean }) {
   const duration = <Input name="durationMinutes" label="Длительность матча, мин" type="number" min="1" required />

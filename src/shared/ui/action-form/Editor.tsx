@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState, type ReactNode } from 'react'
-import { Button } from '@/shared/ui'
+import { Button } from '../button/Button'
 import { ActionForm } from './ActionForm'
 import styles from './Forms.module.scss'
 

@@ -1,7 +1,5 @@
 import { moscowTime, type Interval, type Venue } from '@/entities/tournament'
-import { Input } from '@/shared/ui'
-import { Editor } from './Editor'
-import { ActionForm } from './ActionForm'
+import { ActionForm, Editor, Input } from '@/shared/ui'
 import { saveVenue, saveWindow } from './stadiums'
 
 export function VenueEditor({ id, venue }: { id: number; venue?: Venue }) {

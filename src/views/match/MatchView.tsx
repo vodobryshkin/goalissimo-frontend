@@ -3,12 +3,14 @@ import { notFound } from 'next/navigation'
 import { eventNames, matchDay, matchTime } from '@/entities/match'
 import { loadEvents, loadMatch } from '@/entities/match/server'
 import { session } from '@/entities/session/server'
+import { AssignReferee } from '@/features/match-management'
 import { RenewSession } from '@/features/auth'
 import { isId } from '@/shared/api/page'
 import { forbidden } from '@/shared/api/server'
 import { catalogHref, type SearchParams } from '@/shared/lib/catalog-query'
 import { EmptyState, ErrorState } from '@/shared/ui'
 import sections from '@/shared/styles/section.module.scss'
+import { matchAccess } from './access'
 import styles from './MatchView.module.scss'
 
 function matchLinks(id: number, search: SearchParams) {
@@ -36,8 +38,11 @@ export async function MatchView({ id: raw, search }: { id: string; search: Searc
   if (result.missing) notFound()
   if (!result.value) return <ErrorState message={result.error} retryHref={result.error === forbidden ? undefined : card} />
   const match = result.value
-  const events = await loadEvents(tokens.access, id)
-  if (events.expired) return <RenewSession />
+  const [events, access] = await Promise.all([
+    loadEvents(tokens.access, id),
+    matchAccess(tokens.access, match.tournamentId),
+  ])
+  if (events.expired || access.expired) return <RenewSession />
   const day = matchDay(match.start)
   const endDay = matchDay(match.end)
 
@@ -61,8 +66,13 @@ export async function MatchView({ id: raw, search }: { id: string; search: Searc
           <time dateTime={match.start}>{day} · {matchTime(match.start)}</time> —{' '}
           <time dateTime={match.end}>{day !== endDay && endDay + ' · '}{matchTime(match.end)}</time> МСК
         </p>
-        <p>{match.venue} · {match.refereeId ? 'Судья №' + match.refereeId : 'Судья не назначен'}</p>
+        <p>{match.venue}</p>
       </section>
+      <div className={sections.toolbar}>
+        <strong>{match.refereeId ? 'Судья №' + match.refereeId : 'Судья не назначен'}</strong>
+        {access.owner && <AssignReferee id={id} refereeId={match.refereeId} />}
+        {access.error && <ErrorState message={access.error} retryHref={card} />}
+      </div>
       <section className={styles.events}>
         <h2 className={sections.subtitle}>События матча</h2>
         {events.error ? <ErrorState message={events.error} retryHref={events.error === forbidden ? undefined : card} />
