@@ -17,8 +17,8 @@ export function memberships(data: unknown): Membership[] | null {
   return list
 }
 
-export function catalogPath({ query, page }: Search) {
-  return '/teams?' + new URLSearchParams({ query, page: String(page), size: '8' })
+export function catalogPath({ query, page }: Search, resource: 'teams' | 'players' = 'teams') {
+  return '/' + resource + '?' + new URLSearchParams({ query, page: String(page), size: '8' })
 }
 
 export function directory(data: unknown) {
@@ -38,4 +38,17 @@ export function roster(data: unknown, id: number): Roster | null {
     || !Array.isArray(data.players) || !data.players.every(player)
     || !Array.isArray(data.availablePlayers) || !data.availablePlayers.every(player)) return null
   return { team: data.team, players: data.players, availablePlayers: data.availablePlayers }
+}
+
+export function playerDirectory(data: unknown) {
+  if (!isRecord(data) || !Array.isArray(data.items) || typeof data.totalPages !== 'number'
+    || !Number.isSafeInteger(data.totalPages) || data.totalPages < 0) return null
+  const items: Player[] = []
+  for (const item of data.items) {
+    if (!isRecord(item)) return null
+    const entry = { id: item.playerId, displayName: item.displayName }
+    if (!player(entry)) return null
+    items.push(entry)
+  }
+  return { items, totalPages: data.totalPages }
 }
