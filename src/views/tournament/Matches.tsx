@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { MoveMatch } from '@/features/tournament-management'
 import { displayTime, type Fixture, type Venue } from '@/entities/tournament'
 import styles from './Tournament.module.scss'
@@ -19,7 +20,12 @@ export function Matches({ matches, edit }: {
       <tbody>
         {matches.map(match => (
           <tr key={match.id}>
-            <th scope="row"><strong>{match.firstTeam.title} — {match.secondTeam.title}</strong></th>
+            <th scope="row">
+              {edit ? <strong>{match.firstTeam.title} — {match.secondTeam.title}</strong> :
+                <Link href={'/matches/' + match.id + '?from=schedule'}>
+                  {match.firstTeam.title} — {match.secondTeam.title}
+                </Link>}
+            </th>
             <td>
               <time dateTime={match.start}>{displayTime(match.start)}</time> —{' '}
               <time dateTime={match.end}>{displayTime(match.end)}</time>

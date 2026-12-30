@@ -72,3 +72,9 @@
     padding: 20px;
   }
 }
+
+.teams a {
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+}

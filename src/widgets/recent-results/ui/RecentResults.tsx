@@ -22,7 +22,11 @@ export function RecentResults({ results, guest, error, retryHref }: RecentResult
           <>
             <ul className={styles.results}>
               {results.map(match => (
-                <li key={match.id}><ResultCard match={match} showDate /></li>
+                <li key={match.id}>
+                  <Link className={styles.link} href={'/matches/' + match.id + '?from=home'}>
+                    <ResultCard match={match} showDate />
+                  </Link>
+                </li>
               ))}
             </ul>
             <Link href="/matches#match-results" className={styles.more}>Все результаты →</Link>
