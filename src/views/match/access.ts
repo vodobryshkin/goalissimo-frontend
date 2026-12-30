@@ -13,6 +13,7 @@ export async function matchAccess(access: string, tournamentId: number) {
   return {
     expired: teams?.expired,
     owner: !!teams?.value,
+    referee: roles.includes('ROLE_REFEREE'),
     error: teams?.error === forbidden ? undefined : teams?.error,
   }
 }

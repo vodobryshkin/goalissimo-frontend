@@ -60,7 +60,9 @@ export async function loadMatch(access: string, id: number) {
   if (response?.status === 404) return { missing: true } as const
   if (response?.status !== 200) return { error: await apiError(response) }
   const value = readDetails(await readJson(response), id)
-  return value ? { value } : { error: invalidResponse }
+  const serverTime = Date.parse(response.headers.get('date') ?? '')
+  const now = Number.isFinite(serverTime) ? serverTime : Date.now()
+  return value ? { value, now } : { error: invalidResponse }
 }
 
 export function readMatchEvent(data: unknown): MatchEvent | null {

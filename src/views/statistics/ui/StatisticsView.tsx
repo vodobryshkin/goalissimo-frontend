@@ -15,8 +15,9 @@ const tabs = [
 
 const percent = new Intl.NumberFormat('ru-RU', { style: 'percent', maximumFractionDigits: 2 })
 
-function StatisticsCard({ name, data, error, retryHref }: {
+function StatisticsCard({ name, playerId, data, error, retryHref }: {
   name: string
+  playerId?: number
   data?: Statistics
   error?: string
   retryHref: string
@@ -24,6 +25,7 @@ function StatisticsCard({ name, data, error, retryHref }: {
   return (
     <article className={styles.card}>
       <h2>{name}</h2>
+      {playerId && <p>ID игрока · {playerId}</p>}
       {data?.kind === 'team' ? (
         <>
           <dl className={styles.metrics}>
@@ -85,8 +87,11 @@ export async function StatisticsView({ access, searchParams }: { access?: string
         : rows.length ? (
           <ul className={tab.id === 'players' ? `${styles.cards} ${styles.players}` : styles.cards}>
             {rows.map(row => (
-              <li key={row.id}><StatisticsCard name={row.name} data={row.result.value}
-                error={row.result.error} retryHref={retryHref} /></li>
+              <li key={row.id}>
+                <StatisticsCard playerId={tab.id === 'players' ? row.id : undefined}
+                  name={row.name} data={row.result.value}
+                  error={row.result.error} retryHref={retryHref} />
+              </li>
             ))}
           </ul>
         ) : <EmptyState message={query.query ? 'По запросу ничего не найдено.' : 'Данных пока нет.'} />}

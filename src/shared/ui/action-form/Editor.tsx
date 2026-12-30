@@ -10,6 +10,10 @@ export function Editor({ title, label, submit, children }: {
 }) {
   const [open, setOpen] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
+  const close = () => {
+    setOpen(false)
+    dialog.current?.close()
+  }
   return (
     <>
       <Button variant="secondary" onClick={() => {
@@ -17,14 +21,13 @@ export function Editor({ title, label, submit, children }: {
         dialog.current?.showModal()
       }}>{title}</Button>
       <dialog className={styles.dialog} aria-label={title} ref={dialog}
-        onClose={() => setOpen(false)}
         onCancel={event => {
-          if (dialog.current?.querySelector('[aria-busy=true]')) event.preventDefault()
+          event.preventDefault()
+          if (!event.currentTarget.querySelector('[aria-busy=true]')) close()
         }}>
         {open && <>
           <h2>{title}</h2>
-          <ActionForm submit={submit} label={label} onSaved={() => dialog.current?.close()}
-            cancel={() => dialog.current?.close()}>{children}</ActionForm>
+          <ActionForm submit={submit} label={label} onSaved={close} cancel={close}>{children}</ActionForm>
         </>}
       </dialog>
     </>

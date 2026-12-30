@@ -15,6 +15,8 @@ test('Карточка опубликованного матча и возвра
   let offline = false
   let owner = false
   const assignments = []
+  const writes = []
+  let deny = false
   const base = await startApp(t, 3124, async (req, res) => {
     const { pathname, searchParams } = new URL(req.url, 'http://127.0.0.1')
     const page = Number(searchParams.get('page'))
@@ -33,13 +35,34 @@ test('Карточка опубликованного матча и возвра
       match.refereeId = data.refereeId
       return reply(204)
     }
+    if (pathname.startsWith('/api/v1/matches/12/events')) {
+      const id = Number(pathname.split('/').at(-1))
+      const event = events.find(item => item.id === id)
+      if (req.method === 'GET') {
+        if (!id) return reply(200, events)
+        return event ? reply(200, event) : reply(404, { detail: 'MATCH_EVENT_NOT_FOUND' })
+      }
+      if (deny) return reply(403, { detail: 'MATCH_EVENT_FORBIDDEN' })
+      if (req.method === 'DELETE' && event) {
+        writes.push('DELETE')
+        events.splice(events.indexOf(event), 1)
+        return reply(204)
+      }
+      let body = ''
+      for await (const chunk of req) body += chunk
+      const data = JSON.parse(body)
+      if (data.playerId === 99) return reply(400, { detail: 'PLAYER_NOT_IN_MATCH_ROSTER' })
+      writes.push([req.method, data])
+      if (event && req.method === 'PATCH') return reply(200, Object.assign(event, data))
+      events.push({ ...data, id: 2 })
+      return reply(201, events.at(-1))
+    }
     switch (pathname) {
       case '/api/v1/tournaments/7/teams': return owner ? reply(200, { participants: [], availableTeams: [] }) : reply(403)
       case '/api/v1/auth/me': return reply(200, user)
       case '/api/v1/matches/results': return reply(200, { items: [match], page, totalPages: 3 })
       case '/api/v1/matches/upcoming': return reply(200, { items: [], page, totalPages: 2 })
       case '/api/v1/matches/12': return offline ? reply(503) : reply(200, match)
-      case '/api/v1/matches/12/events': return reply(200, events)
       default: return reply(404)
     }
   })
@@ -121,4 +144,66 @@ test('Карточка опубликованного матча и возвра
   await command('/refresh')
   await has('Судья №69')
   assert.deepEqual(assignments, [66, 67, 68, 69].map(refereeId => ({ refereeId })))
+
+  const protocol = '/matches/12/protocol'
+  const start = match.start
+  match.start = '2099-03-20T10:00:00Z'
+  await click('main a[href="/matches/12/protocol"]')
+  await has('События можно добавлять с начала матча')
+  assert.equal(await evaluate("return !!document.querySelector('main button')"), false)
+  match.start = start
+  owner = false
+  await open(protocol)
+  await has('Изменять протокол могут')
+  assert.equal(await evaluate("return !!document.querySelector('main button')"), false)
+  user.roles.push('ROLE_REFEREE')
+  deny = true
+  await command('/refresh')
+  await press('Добавить событие')
+  await fill('playerId', '99')
+  await fill('description', 'Удар в угол')
+  await press('Сохранить')
+  await has('Изменять события могут')
+  deny = false
+  await press('Сохранить')
+  await has('Игрока нет в утверждённых составах')
+  await widths()
+  await fill('playerId', '7')
+  await press('Сохранить')
+  await has('Игрок №7')
+  await widths()
+  await press('Изменить')
+  await fill('description', 'Срыв атаки')
+  await press('Сохранить')
+  await has('Срыв атаки')
+  await press('Удалить')
+  await expectVisible("!!document.querySelector('dialog[open] form')")
+  // Повторное открытие до отложенного события close предыдущего диалога.
+  await evaluate(`const dialog = document.querySelector('dialog[open]')
+    dialog.querySelector('button[type=button]').click()
+    dialog.previousElementSibling.click()
+    return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))`)
+  assert.equal(events.length, 2)
+  await press('Подтвердить удаление')
+  await expectVisible("document.querySelectorAll('main ol > li').length === 1")
+  await press('Изменить')
+  events[0].description = 'Изменено другим судьёй'
+  await fill('description', 'Другое описание')
+  await press('Сохранить')
+  await has('Событие уже изменено')
+  await press('Отмена')
+  await command('/refresh')
+  await has('Изменено другим судьёй')
+  await press('Удалить')
+  events.length = 0
+  await press('Подтвердить удаление')
+  await has('Событие не найдено')
+  await press('Отмена')
+  await command('/refresh')
+  await has('Событий пока нет')
+  assert.deepEqual(writes, [
+    ['POST', { type: 'GOAL', playerId: 7, description: 'Удар в угол' }],
+    ['PATCH', { description: 'Срыв атаки' }],
+    'DELETE',
+  ])
 })
