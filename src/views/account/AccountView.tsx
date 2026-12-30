@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { RenewSession } from '@/features/auth'
+import { TournamentNumber } from '@/features/team-application'
 import { ChangeImage } from '@/features/change-image'
 import { roleName, type User } from '@/entities/session'
 import { RequestRole, ReviewQueue } from '@/features/role-applications'
@@ -71,6 +72,10 @@ export async function AccountView({ user, access, page }: {
       </div>
       <section>
         <h2>Мои турниры</h2>
+        {user.roles.includes('ROLE_COACH') && <div className={styles.panel}>
+          <h3>Заявить команду на турнир</h3>
+          <TournamentNumber />
+        </div>}
         {organizer && <Link href="/tournaments/new">Создать турнир</Link>}
         <div className={styles.panel}>
           {competitions.error && <p role="alert">{competitions.error} {retry}</p>}
