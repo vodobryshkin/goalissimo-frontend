@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { RenewSession } from '@/features/auth'
-import { ChangeAvatar } from '@/features/change-avatar'
+import { ChangeImage } from '@/features/change-image'
 import { roleName, type User } from '@/entities/session'
 import { RequestRole, ReviewQueue } from '@/features/role-applications'
 import { profiles } from '@/entities/profile'
@@ -45,16 +45,17 @@ export async function AccountView({ user, access, page }: {
             </div>
           </div>
           {picture.error && <p role="alert">Аватар. {picture.error} {retry}</p>}
-          <ChangeAvatar />
+          <ChangeImage />
         </section>
         <section className={styles.teams}>
           <h2>Мои команды</h2>
+          <Link href="/teams">Каталог команд</Link>
           {memberships.error && <p role="alert">{memberships.error} {retry}</p>}
           {teams && (teams.length ? (
             <ul>
               {teams.map(team => (
                 <li key={team.id}>
-                  <strong>{team.title}</strong>
+                  <strong><Link href={'/teams/' + team.id}>{team.title}</Link></strong>
                   <span>{team.roles.map(roleName).join(' · ')}</span>
                 </li>
               ))}

@@ -2,11 +2,12 @@
 
 import { useState, useTransition } from 'react'
 import { Button, FileField } from '@/shared/ui'
-import { changeAvatar } from './action'
+import { changeImage } from './action'
 import { actionResult } from '@/shared/api/action'
-import styles from './ChangeAvatar.module.scss'
+import styles from './ChangeImage.module.scss'
 
-export function ChangeAvatar() {
+export function ChangeImage({ teamId }: { teamId?: number }) {
+  const logo = teamId !== undefined
   const [pending, start] = useTransition()
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
@@ -20,7 +21,7 @@ export function ChangeAvatar() {
       const form = event.currentTarget
       const data = new FormData(form)
       start(async () => {
-        const message = await actionResult(changeAvatar(data))
+        const message = await actionResult(changeImage(teamId, data))
         setError(message)
         if (!message) {
           form.reset()
@@ -30,7 +31,7 @@ export function ChangeAvatar() {
         }
       })
     }}>
-      <p>Аватар · PNG или JPEG до 1 МБ</p>
+      <p>{logo ? 'Логотип' : 'Аватар'} · PNG или JPEG до 1 МБ</p>
       <FileField label="Выбрать файл" name="file" accept="image/png,image/jpeg" disabled={pending}
         onChange={event => {
           const file = event.target.files?.[0]
@@ -42,9 +43,9 @@ export function ChangeAvatar() {
           setSaved(false)
         }} />
       {filename && <span>{filename}</span>}
-      {selected && <Button variant="secondary" type="submit" loading={pending}>Сохранить аватар</Button>}
+      {selected && <Button variant="secondary" type="submit" loading={pending}>Сохранить {logo ? 'логотип' : 'аватар'}</Button>}
       {error && <p role="alert">{error}</p>}
-      {saved && <p role="status">Аватар сохранён.</p>}
+      {saved && <p role="status">{logo ? 'Логотип' : 'Аватар'} сохранён.</p>}
     </form>
   )
 }
