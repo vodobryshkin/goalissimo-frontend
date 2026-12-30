@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { startApp } from './app.mjs'
 import { browser } from './browser.mjs'
 
-test('Карточка опубликованного матча и возврат к результатам', { timeout: 90000 }, async t => {
+test('Карточка матча, назначение судьи, события и подтверждение счёта', { timeout: 90000 }, async t => {
   const user = { id: 31, username: 'match-user', roles: ['ROLE_PLAYER'] }
   const match = {
     id: 12, tournament: { id: 7, title: 'Кубок города' }, refereeId: null,
@@ -16,6 +16,7 @@ test('Карточка опубликованного матча и возвра
   let owner = false
   const assignments = []
   const writes = []
+  const scores = []
   let deny = false
   const base = await startApp(t, 3124, async (req, res) => {
     const { pathname, searchParams } = new URL(req.url, 'http://127.0.0.1')
@@ -33,6 +34,16 @@ test('Карточка опубликованного матча и возвра
       if (data.refereeId === 66) return reply(409, { detail: 'REFEREE_ROLE_REQUIRED' })
       if (data.refereeId === 67) return reply(404, { detail: 'REFEREE_NOT_FOUND' })
       match.refereeId = data.refereeId
+      return reply(204)
+    }
+    if (pathname === '/api/v1/matches/12/result' && req.method === 'PUT') {
+      let body = ''
+      for await (const chunk of req) body += chunk
+      const data = JSON.parse(body)
+      scores.push(data)
+      if (data.firstTeamScore) return reply(409, { detail: 'MATCH_RESULT_SCORE_MISMATCH' })
+      if (deny) return reply(403, { detail: 'MATCH_RESULT_FORBIDDEN' })
+      match.score = { firstTeamScore: data.firstTeamScore, secondTeamScore: data.secondTeamScore }
       return reply(204)
     }
     if (pathname.startsWith('/api/v1/matches/12/events')) {
@@ -147,11 +158,14 @@ test('Карточка опубликованного матча и возвра
 
   const protocol = '/matches/12/protocol'
   const start = match.start
+  const end = match.end
   match.start = '2099-03-20T10:00:00Z'
+  match.end = '2099-03-20T11:00:00Z'
   await click('main a[href="/matches/12/protocol"]')
   await has('События можно добавлять с начала матча')
   assert.equal(await evaluate("return !!document.querySelector('main button')"), false)
   match.start = start
+  match.end = end
   owner = false
   await open(protocol)
   await has('Изменять протокол могут')
@@ -206,4 +220,39 @@ test('Карточка опубликованного матча и возвра
     ['PATCH', { description: 'Срыв атаки' }],
     'DELETE',
   ])
+
+  match.score = null
+  match.end = '2099-03-20T11:00:00Z'
+  await command('/refresh')
+  await has('Итог можно подтвердить после окончания матча')
+  match.end = end
+  await command('/refresh')
+  await press('Подтвердить результат')
+  const select = value => evaluate(`const el=document.querySelector('select[name=result]')
+    el.value='${value}'; el.dispatchEvent(new Event('change', {bubbles:true}))`)
+  await fill('firstTeamScore', '1')
+  await fill('secondTeamScore', '0')
+  await select('DRAW_REGULATION')
+  await press('Подтвердить')
+  await has('Исход не соответствует счёту')
+  assert.equal(scores.length, 0)
+  await select('FIRST_TEAM_WIN_REGULATION')
+  await press('Подтвердить')
+  await has('Счёт расходится с голами')
+  assert.equal(await evaluate("return document.querySelector('[name=firstTeamScore]').value"), '1')
+  await widths()
+  await fill('firstTeamScore', '0')
+  await select('SECOND_TEAM_WIN_PENALTIES')
+  deny = true
+  await press('Подтвердить')
+  await has('Подтвердить результат могут')
+  deny = false
+  await press('Подтвердить')
+  await has('0:0')
+  await has('Изменить результат')
+  assert.deepEqual(scores.at(-1), { firstTeamScore: 0, secondTeamScore: 0, result: 'SECOND_TEAM_WIN_PENALTIES' })
+  await click('main a[href="/matches/12"]')
+  await has('Открыть протокол')
+  await has('0:0')
+  await widths()
 })

@@ -1,0 +1,10 @@
+.fields {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+
+  p {
+    font-weight: 600;
+    color: var(--primary);
+  }
+}
