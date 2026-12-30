@@ -89,6 +89,7 @@ export async function MatchesView({ access, searchParams }: { access?: string; s
   const results = parseCatalogQuery(searchParams.resultsQuery, searchParams.resultsPage, pageSize)
   const upcomingParams = { upcomingQuery: upcoming.query, upcomingPage: pageParam(upcoming.page) }
   const resultsParams = { resultsQuery: results.query, resultsPage: pageParam(results.page) }
+  const link = (id: number, from: string) => catalogHref('/matches/' + id, { ...upcomingParams, ...resultsParams, from })
   const [schedule, completed] = access ? await Promise.all([
     loadUpcomingMatches(access, upcoming),
     loadMatchResults(access, results),
@@ -110,7 +111,11 @@ export async function MatchesView({ access, searchParams }: { access?: string; s
           href: page => catalogHref('/matches', { ...upcomingParams, ...resultsParams, upcomingPage: pageParam(page) }),
         }}>
         {schedule?.value && <MatchGroups matches={schedule.value.items} date={match => match.start}
-          render={match => <UpcomingCard match={match} />} />}
+          render={match => (
+            <Link className={styles.link} href={link(match.id, 'upcoming')}>
+              <UpcomingCard match={match} />
+            </Link>
+          )} />}
       </MatchSection>
       <MatchSection id="match-results" title="Результаты" access={access}
         search={{ name: 'resultsQuery', label: 'Поиск по результатам', query: results.query, preserve: upcomingParams }}
@@ -124,7 +129,11 @@ export async function MatchesView({ access, searchParams }: { access?: string; s
           href: page => catalogHref('/matches', { ...upcomingParams, ...resultsParams, resultsPage: pageParam(page) }),
         }}>
         {completed?.value && <MatchGroups results matches={completed.value.items} date={match => match.end}
-          render={match => <ResultCard match={match} />} />}
+          render={match => (
+            <Link className={styles.link} href={link(match.id, 'results')}>
+              <ResultCard match={match} />
+            </Link>
+          )} />}
       </MatchSection>
     </div>
   )

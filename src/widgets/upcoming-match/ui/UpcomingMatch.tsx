@@ -22,7 +22,9 @@ export function UpcomingMatch({ match, guest, error, retryHref }: UpcomingMatchP
         : match ? (
           <>
             <div>
-              <p className={styles.teams}>{match.firstTeam} — {match.secondTeam}</p>
+              <p className={styles.teams}>
+                <Link href={'/matches/' + match.id + '?from=home'}>{match.firstTeam} — {match.secondTeam}</Link>
+              </p>
               <p>{match.competition}</p>
             </div>
             <div className={styles.venue}>

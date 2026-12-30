@@ -34,3 +34,12 @@
   margin-top: 16px;
   font-weight: 600;
 }
+
+.link {
+  display: block;
+  height: 100%;
+  text-decoration: none;
+  border-radius: var(--radius);
+
+  &:hover { outline: 2px solid var(--accent); }
+}
