@@ -1,0 +1,11 @@
+.form {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  color: var(--muted);
+  font-size: var(--caption-size);
+
+  [role='alert'] {
+    color: var(--attention);
+  }
+}

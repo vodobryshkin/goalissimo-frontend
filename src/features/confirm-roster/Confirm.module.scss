@@ -1,0 +1,25 @@
+.confirm, .saved {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.dialog, .saved {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--surface-shadow);
+  padding: clamp(16px, 2vw, 24px);
+  color: var(--text);
+  ul { padding-left: 20px; }
+}
+
+.saved { background: var(--blue-surface); }
+
+.dialog {
+  width: min(560px, 100% - 32px);
+
+  &::backdrop { background: rgb(16 31 78 / 35%); }
+  p, ul { margin-top: 12px; }
+  ul { max-height: 28dvh; overflow: auto; }
+  div { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; }
+}

@@ -1,0 +1,217 @@
+.field {
+  display: grid;
+  min-inline-size: 0;
+  gap: 6px;
+}
+
+.frame {
+  position: relative;
+}
+
+.label {
+  position: absolute;
+  inset: 7px var(--control-padding) auto;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: color var(--control-transition), font-size var(--control-transition),
+    transform var(--control-transition);
+
+  &:has(+ :placeholder-shown:not(:focus)),
+  &:has(+ select:not(:is(:focus, :open)) option[value='']:checked) {
+    font-size: var(--body-size);
+    transform: translateY(13px);
+  }
+
+  &:has(+ select:not(:is(:focus, :open)) option[value='']:checked) {
+    inset-inline-end: 28px;
+  }
+
+  &:has(+ :is(:focus, :open)) {
+    color: var(--primary);
+  }
+}
+
+.message {
+  color: var(--muted);
+  font-size: var(--caption-size);
+
+  &[role='alert'] {
+    color: var(--attention);
+  }
+}
+
+.control {
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--control-height);
+  padding: 0 var(--control-padding);
+  border: 1px solid var(--input-border);
+  border-radius: var(--control-radius);
+  background-color: var(--paper);
+  color: var(--text);
+  font: 400 var(--body-size) / 20px 'Inter Variable', sans-serif;
+  transition: background-color var(--control-transition), border-color var(--control-transition);
+
+  &::placeholder {
+    color: var(--muted);
+  }
+
+  @media (hover: hover) {
+    &:where(:enabled, .file:has(input:enabled)):hover {
+      background-color: var(--control-hover);
+    }
+  }
+
+  &:is(:focus, :open),
+  &.file:focus-within {
+    background-color: var(--paper);
+    border-color: var(--primary);
+    outline: none;
+  }
+
+  &:where(:enabled, .file:has(input:enabled)):active {
+    background-color: var(--paper);
+  }
+
+  &:is(:disabled, .file:has(input:disabled)) {
+    background-color: var(--disabled-surface);
+    cursor: not-allowed;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--attention);
+  }
+
+  @media (forced-colors: active) {
+    &:is(:focus-visible, .file:has(input:focus-visible)) {
+      outline: 1px solid Highlight;
+      outline-offset: 1px;
+    }
+  }
+}
+
+.floating {
+  padding-block: 21px 5px;
+
+  &::placeholder {
+    opacity: 0;
+    transition: opacity var(--control-transition);
+  }
+
+  &:focus::placeholder {
+    opacity: 1;
+  }
+}
+
+@supports selector(input::-webkit-datetime-edit) {
+  .label:has(+ input[data-empty='true']:not(:focus)) {
+    font-size: var(--body-size);
+    transform: translateY(13px);
+  }
+
+  .floating[data-empty='true']:not(:focus)::-webkit-datetime-edit {
+    color: transparent;
+  }
+}
+
+.textarea {
+  display: block;
+  block-size: auto;
+  min-block-size: var(--control-height);
+  padding-block-end: 10px;
+  resize: vertical;
+}
+
+.select {
+  padding-inline-end: 28px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+
+  &:has(option[value='']:checked):not(:is(:focus, :open)) {
+    color: transparent;
+  }
+
+  option {
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  &:has(> .selectValue) {
+    appearance: base-select;
+    padding-inline-end: var(--control-padding);
+
+    &::picker-icon {
+      flex-shrink: 0;
+      color: var(--muted);
+    }
+
+    &::picker(select) {
+      appearance: base-select;
+      inline-size: anchor-size(width);
+      margin-block: 4px;
+      padding: 0;
+      border: 1px solid var(--input-border);
+      border-radius: var(--control-radius);
+      background-color: var(--paper);
+      box-shadow: var(--surface-shadow);
+    }
+
+    option {
+      min-block-size: var(--control-height);
+      padding: 8px var(--control-padding);
+      white-space: normal;
+
+      &:checked {
+        background-color: var(--blue-surface);
+      }
+
+      &:is(:hover, :focus-visible) {
+        background-color: var(--control-hover);
+      }
+    }
+  }
+}
+
+.selectValue {
+  display: block;
+  min-inline-size: 0;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+
+  selectedcontent {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  inline-size: auto;
+  font-weight: 600;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+}

@@ -33,3 +33,10 @@
   color: var(--primary);
   background: var(--paper);
 }
+
+:where(form) .button {
+  min-block-size: 48px;
+  border-radius: var(--control-radius);
+  font-size: var(--body-size);
+  transition: box-shadow var(--control-transition), transform var(--control-transition);
+}

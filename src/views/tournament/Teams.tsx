@@ -17,6 +17,8 @@ export async function Teams({ id }: { id: number }) {
   return (
     <>
       <StageNav id={id} />
+      <p>Передайте тренеру номер турнира №{id} или скопируйте <a href={'/tournaments/' + id + '/apply'}>
+        ссылку на подачу заявки</a>.</p>
       <div className={styles.columns}>
         {[participants, availableTeams].map((teams, index) => (
           <section key={index} className={styles.panel}>

@@ -17,30 +17,6 @@
     align-items: start;
   }
 
-  input, select, textarea {
-    min-width: 0;
-    width: 100%;
-  }
-
-  fieldset > label {
-    display: grid;
-    gap: 6px;
-    font-weight: 500;
-  }
-
-  select, textarea {
-    font: inherit;
-    font-weight: 400;
-    min-height: 44px;
-    padding: 8px 12px;
-    background: var(--paper);
-    border: 1px solid var(--input-border);
-    border-radius: 6px;
-    box-shadow: var(--surface-shadow);
-    color: var(--text);
-  }
-
-  textarea { resize: vertical; }
   [role='alert'] { color: var(--attention); }
 }
 

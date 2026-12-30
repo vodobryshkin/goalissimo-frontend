@@ -35,7 +35,7 @@
 
 ## 2. Вход, роли и личный кабинет
 
-[Этап #21](https://github.com/vodobryshkin/goalissimo-frontend/issues/21) разбит на четыре последовательных PR. Каждый следующий направляется в предыдущую ветку до её слияния. Отметки ниже относятся к локальной реализации.
+[Этап #21](https://github.com/vodobryshkin/goalissimo-frontend/issues/21) вошёл в main через PR #24–27. В PR #40 и #41 обновлены оформление входа и общие поля форм.
 
 | Задача | Ветка | Результат |
 |---|---|---|
@@ -64,9 +64,9 @@
 
 ## 3. Организатор — от создания до публикации
 
-[Этап #29](https://github.com/vodobryshkin/goalissimo-frontend/issues/29) подготовлен для последовательных PR. Первая ветка основана на `feature/role-applications` из PR #27, пока кабинет ещё не вошёл в main. Для следующих PR базой служит предыдущая ветка. Зависимости задач в GitHub отражают необходимые функции.
+[Этап #29](https://github.com/vodobryshkin/goalissimo-frontend/issues/29) вошёл в main через PR #35–39. На main `f12b9fe` повторно проверены сборка, ESLint, гостевой экран, сеанс, роли и все три формата турниров до публикации на API `72133b2`.
 
-| Задача | Локальная ветка | Результат |
+| Задача | Ветка | Результат |
 |---|---|---|
 | [#30](https://github.com/vodobryshkin/goalissimo-frontend/issues/30) | `feature/tournament-teams` | Создание турнира, команды и назначение тренера |
 | [#31](https://github.com/vodobryshkin/goalissimo-frontend/issues/31) | `feature/tournament-draw` | Жеребьёвка и подтверждение |
@@ -96,18 +96,34 @@
 
 ## 4. Турниры, команды и тренер
 
-В [#15](https://github.com/vodobryshkin/goalissimo-frontend/issues/15) готов маршрут каталога и вид отключённых фильтров. Источник общего списка ещё не согласован.
+В [#15](https://github.com/vodobryshkin/goalissimo-frontend/issues/15) готов маршрут каталога и вид отключённых фильтров. Общий каталог, фильтры и обзор турнира остаются в [#43](https://github.com/vodobryshkin/goalissimo-frontend/issues/43). В API `72133b2` нет чтения каталога и отдельной карточки турнира. Личный список используется только в кабинете.
+
+[Этап тренера #47](https://github.com/vodobryshkin/goalissimo-frontend/issues/47) разбит на четыре части.
+
+| Задача | Результат | Ветка |
+|---|---|---|
+| [#48](https://github.com/vodobryshkin/goalissimo-frontend/issues/48) | Каталог и карточка команды, логотип | `feature/team-directory` |
+| [#49](https://github.com/vodobryshkin/goalissimo-frontend/issues/49) | Основной состав и поиск игроков | `feature/team-roster` |
+| [#50](https://github.com/vodobryshkin/goalissimo-frontend/issues/50) | Подача заявки по номеру турнира | `feature/team-application` |
+| [#51](https://github.com/vodobryshkin/goalissimo-frontend/issues/51) | Утверждение состава на турнир | `feature/tournament-roster` |
+
+В Chrome проверены возврат из карточки к поиску и странице `/teams`, чужая команда без закрытого состава, загрузка и замена логотипа. Для своей команды используется `GET /teams/mine`. Для остальных доступны только ID и название на странице каталога. Отдельного GET команды по ID нет. Номера футболок, позиции и капитан в ответе состава отсутствуют.
 
 - [ ] [Список турниров](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=18-51) `/tournaments`, [пример фильтрации](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=125-7756), [обзор кубка](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=122-9849) и [идущая лига](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=23-1058) `/tournaments/[id]`. После согласования API каталога проверить город, формат, совмещение и сброс фильтров, пустую выдачу и возврат из карточки с сохранением фильтров.
-- [ ] [Карточка команды](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=24-2194) `/teams/[id]`. Использовать каталоги `GET /teams` и `GET /players` с `query`, `page`, `size`. Пагинация API начинается с нуля. Тренеру доступны `GET /teams/{teamId}/roster` и `GET/PUT /teams/{teamId}/logo`. Не показывать закрытый состав через чужую учётную запись.
-- [ ] [Подача заявки](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=94-882) → [заявка на рассмотрении](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=94-1183). Выбор из своих команд, `POST T/team-applications` с `teamId`. После успеха исключить двойную отправку. Отличать заявку команды от запроса роли пользователя.
-- [ ] [Состав на турнир](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=60-2817) и [контекстное меню](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=123-2587). Проверить поиск, выбор игрока, отмену, исключение и возврат. `PUT/DELETE /teams/{teamId}/roster/{playerId}` меняет основной состав команды. Отдельный `PUT T/teams/{teamId}/roster` без тела утверждает снимок состава. Перед сохранением явно показать область изменений.
+- [x] [Карточка команды](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=24-2194) `/teams/[id]`. Использовать каталог `GET /teams` с `query`, `page`, `size`. Пагинация API начинается с нуля. Тренеру доступны `GET /teams/{teamId}/roster` и `GET/PUT /teams/{teamId}/logo`. Не показывать закрытый состав через чужую учётную запись.
+- [x] [Подача заявки](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=94-882) → [заявка на рассмотрении](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=94-1183). Выбор из своих команд, `POST T/team-applications` с `teamId`. Вход из кабинета по номеру или по ссылке организатора `/tournaments/[id]/apply`. Проверены неверный номер, выбор из двух команд и повтор с тем же ID заявки. После успеха кнопка скрыта. После перезагрузки статус не восстанавливается, поскольку нет GET заявки. Факт подачи не означает допуск к турниру.
+- [x] Основной состав. Из карточки открыть `/teams/[id]/players`, найти футболиста через `GET /players` и сверить доступность с `GET /teams/{teamId}/roster`. Подтверждение добавления и исключения работает через кнопку, клавиатуру и правый клик. Изменения основного состава не перезаписывают снимок на турнир.
+- [x] [Состав на турнир](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=60-2817) и [контекстное меню](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=123-2587). Проверить поиск, выбор игрока, отмену, исключение и возврат. `PUT/DELETE /teams/{teamId}/roster/{playerId}` меняет основной состав команды. Отдельный `PUT T/teams/{teamId}/roster` без тела утверждает снимок состава. Перед сохранением явно показать область изменений.
 
-**Приёмка.** Войти тренером, подать заявку, открыть доступную команду, изменить состав, проверить 409 при неполном составе и успешное утверждение. После обновления страницы не показывать неподтверждённые статусы как сохранённые.
+**Приёмка 30.12.2026.** В Chrome проверены ширины 1440, 768 и 390 px. На изолированном API `72133b2` с временными PostgreSQL и SeaweedFS тренер открыл команду, заменил логотип, нашёл, добавил и исключил футболиста. Проверены отмена, клавиатура, контекстное действие и отказ в доступе к чужому составу.
+
+На `/tournaments/[id]/teams/[team]/roster` проверены отсутствие допуска, 409 при нехватке игроков, изменение состава в другой сессии и подтверждение всего списка при активном поиске. После изменения команды повторный PUT вернул исходный снимок. После перезагрузки статус без ответа сервера не показывается. Отдельного GET снимка нет.
+
+Прошли ESLint, production-сборка и шесть браузерных тестов, включая [проверку контракта в CI](tests/coach.test.mjs) и [сценарий тренера на отдельном стенде](tests/coach.live.mjs). Карточка и состав сопоставлены с Figma с учётом доступных полей. Проверить макет заявки и отдельный фрейм контекстного меню не удалось из-за лимита Figma.
 
 ## 5. Матчи, судейство и статистика
 
-В [#16](https://github.com/vodobryshkin/goalissimo-frontend/issues/16) и [#17](https://github.com/vodobryshkin/goalissimo-frontend/issues/17) готовы базовые экраны и выбор вкладки в URL. Поиск и загрузка данных ещё не подключены.
+В [#16](https://github.com/vodobryshkin/goalissimo-frontend/issues/16) и [#17](https://github.com/vodobryshkin/goalissimo-frontend/issues/17) готовы базовые экраны и выбор вкладки в URL. Подключение данных главной, матчей и статистики вынесено в [PR #44](https://github.com/vodobryshkin/goalissimo-frontend/pull/44) по задаче #43. Карточка матча и протокол описаны в [#45](https://github.com/vodobryshkin/goalissimo-frontend/issues/45) и [#46](https://github.com/vodobryshkin/goalissimo-frontend/issues/46).
 
 - [ ] [Матчи](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=24-2365) `/matches` и [карточка матча](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=24-2448) `/matches/[id]`. Подключить `GET /matches/upcoming` и `GET /matches/results` с независимыми поиском и страницами, `GET M`, `GET M/events`. Использовать те же данные на главной для вошедшего пользователя. Проверить пустой список и возврат из карточки.
 - [ ] [Протокол матча](https://www.figma.com/design/5fk6ixHZrcyKTIuxarAYlu/?node-id=60-3035) `/matches/[id]/protocol`. Организатор назначает судью через `PUT M/referee` с ID профиля судьи. Для событий доступны `GET/POST M/events`, `GET/PATCH/DELETE M/events/{eventId}`. Для результата — `PUT M/result` с `firstTeamScore`, `secondTeamScore`, `result`. Проверить права на конкретный матч, исправление гола, карточку, отмену удаления и конфликт итогового счёта.

@@ -1,20 +1,17 @@
-import { Input } from '@/shared/ui'
+import { Input, Select } from '@/shared/ui'
 import type { Profile } from './model'
-import styles from './Profile.module.scss'
 
 export function ProfileFields({ role }: { role: Profile }) {
   if (role === 'PLAYER') return (
     <>
       <Input name="heightMeters" label="Рост, м" type="number" step="any" min="0.01" />
       <Input name="weightKilograms" label="Вес, кг" type="number" step="any" min="0.01" />
-      <label className={styles.select}>Ведущая сторона
-        <select name="handedness">
-          <option value="">Не указано</option>
-          <option value="LEFT">Левая</option>
-          <option value="RIGHT">Правая</option>
-          <option value="BOTH">Обе</option>
-        </select>
-      </label>
+      <Select name="handedness" label="Ведущая сторона">
+        <option value="">Не указано</option>
+        <option value="LEFT">Левая</option>
+        <option value="RIGHT">Правая</option>
+        <option value="BOTH">Обе</option>
+      </Select>
     </>
   )
   if (role === 'ORGANIZER') return (
@@ -46,13 +43,11 @@ export function IdentityFields() {
         placeholder="Введите имя и фамилию" required maxLength={255} />
       <Input name="email" label="Электронная почта" type="email" placeholder="name@example.com"
         autoComplete="email" maxLength={255} required />
-      <label className={styles.select}>Пол
-        <select name="gender" required>
-          <option value="">Выберите пол</option>
-          <option value="MALE">Мужской</option>
-          <option value="FEMALE">Женский</option>
-        </select>
-      </label>
+      <Select name="gender" label="Пол" required>
+        <option value="">Выберите пол</option>
+        <option value="MALE">Мужской</option>
+        <option value="FEMALE">Женский</option>
+      </Select>
     </>
   )
 }

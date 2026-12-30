@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { IdentityFields, isProfile, profiles, ProfileFields, type Profile } from '@/entities/profile'
-import { Button, Input } from '@/shared/ui'
+import { Button, Choice, Input } from '@/shared/ui'
 import { register } from './register'
 import { actionResult } from '@/shared/api/action'
 import styles from './Auth.module.scss'
@@ -30,14 +30,11 @@ export function RegisterForm() {
       <fieldset className={styles.choices} disabled={pending}>
         <legend>Профиль</legend>
         {Object.entries({ '': 'Без профиля', ...profiles }).map(([value, title]) => (
-          <label key={value}>
-            <input type="radio" name="requestedRole" value={value} checked={role === value}
-              onChange={() => {
-                setRole(isProfile(value) ? value : '')
-                setError('')
-              }} />
-            {title}
-          </label>
+          <Choice key={value} type="radio" name="requestedRole" label={title} value={value} checked={role === value}
+            onChange={() => {
+              setRole(isProfile(value) ? value : '')
+              setError('')
+            }} />
         ))}
       </fieldset>
       {role && (
