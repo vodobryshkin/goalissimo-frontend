@@ -1,4 +1,4 @@
-import { ActionForm } from './ActionForm'
+import { ActionForm } from '@/shared/ui'
 import { publish } from './schedule'
 
 export function Publication({ id, draft }: { id: number; draft: number }) {

@@ -1,0 +1,41 @@
+.form, .form fieldset {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.form {
+  align-content: start;
+  font-size: var(--caption-size);
+  color: var(--text);
+
+  fieldset {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    align-items: start;
+  }
+
+  [role='alert'] { color: var(--attention); }
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+
+.dialog {
+  width: min(560px, 100% - 32px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(16px, 4vw, 28px);
+  color: var(--text);
+  box-shadow: var(--surface-shadow);
+  text-align: left;
+
+  h2 { margin-bottom: 20px; }
+  &::backdrop { background: rgb(16 31 78 / 35%); }
+}

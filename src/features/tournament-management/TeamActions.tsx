@@ -1,6 +1,5 @@
-import { Input } from '@/shared/ui'
+import { ActionForm, Input } from '@/shared/ui'
 import type { Team } from '@/entities/tournament'
-import { ActionForm } from './ActionForm'
 import { assignCoach, createTeam, membership } from './teams'
 
 export function NewTeam() {

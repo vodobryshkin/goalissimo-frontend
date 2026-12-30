@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, useTransition, type ReactNode } from 'react'
-import { actionResult } from '@/shared/api/action'
-import { Button } from '@/shared/ui'
+import { actionResult } from '../../api/action'
+import { Button } from '../button/Button'
 import styles from './Forms.module.scss'
 
 type Props = {

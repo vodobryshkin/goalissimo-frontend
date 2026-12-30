@@ -1,7 +1,6 @@
-import { Input } from '@/shared/ui'
+import { ActionForm, Input } from '@/shared/ui'
 import type { Team } from '@/entities/tournament'
 import { draw, confirmDraw } from './draw'
-import { ActionForm } from './ActionForm'
 import styles from './Forms.module.scss'
 
 export function DrawActions({ id, teams, previous, pots }: {
