@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { RenewSession } from '@/features/auth'
+import { RosterRows } from '@/features/edit-roster'
 import { ChangeImage } from '@/features/change-image'
 import { privateImage } from '@/entities/session/image'
 import { currentUser, loadPrivate, session } from '@/entities/session/server'
@@ -61,15 +62,12 @@ export async function TeamCard({ id, filter }: { id: number; filter: Search }) {
       </section>}
       {squad?.error && <p role="alert">{squad.error} {retry}</p>}
       {squad?.value && <section className={styles.section}>
-        <h2>Основной состав</h2>
-        {squad.value.players.length ? (
-          <table className={styles.table}>
-            <thead><tr><th>ID</th><th>Футболист</th></tr></thead>
-            <tbody>{squad.value.players.map(player => (
-              <tr key={player.id}><td>{player.id}</td><td>{player.displayName}</td></tr>
-            ))}</tbody>
-          </table>
-        ) : <p>В составе пока нет футболистов.</p>}
+        <div className={styles.row}>
+          <h2>Основной состав</h2>
+          <Link className={styles.action} href={path + '/players'}>Добавить футболиста</Link>
+        </div>
+        {!squad.value.players.length && <p>В составе пока нет футболистов.</p>}
+        <RosterRows team={id} players={squad.value.players} />
       </section>}
     </div>
   )

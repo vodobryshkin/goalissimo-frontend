@@ -1,0 +1,37 @@
+.table {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--surface-shadow);
+  width: 100%;
+  table-layout: fixed;
+  th:last-child { width: 155px; }
+  @media (max-width: 540px) {
+    th:first-child { width: 46px; }
+    th:last-child { width: 110px; }
+    button { padding-inline: 6px; }
+  }
+  border-spacing: 0;
+  text-align: left;
+  font-size: var(--caption-size);
+  color: var(--text);
+
+  td, th { padding: 12px clamp(8px, 1.2vw, 16px); }
+  th { color: var(--primary); font-weight: 600; background: var(--blue-surface); }
+  th:first-child { width: 72px; border-top-left-radius: var(--radius); }
+  th:last-child { border-top-right-radius: var(--radius); }
+}
+
+.table td { border-top: 1px solid var(--border); }
+
+.dialog {
+  width: min(480px, 100% - 32px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(16px, 4vw, 28px);
+  color: var(--text);
+  box-shadow: var(--surface-shadow);
+
+  &::backdrop { background: rgb(16 31 78 / 35%); }
+  p { margin-top: 12px; }
+  div { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+}
