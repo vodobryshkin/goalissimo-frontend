@@ -52,3 +52,5 @@ npm run start
 GOALISSIMO_API_URL=http://127.0.0.1:18089 npm run start -- --hostname 127.0.0.1 --port 3109
 GOALISSIMO_LIVE_API=http://127.0.0.1:18089 GOALISSIMO_TEST_URL=http://127.0.0.1:3109 node --test tests/tournament.live.mjs
 ```
+
+Чтобы проверить тренера, выполните ту же команду с `tests/coach.live.mjs` вместо `tests/tournament.live.mjs`. Тесту также нужно изолированное S3-хранилище логотипов. Оба теста меняют данные и требуют отдельных локальных сервисов.

@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { test } from 'node:test'
+import { browser } from './browser.mjs'
+
+const api = process.env.GOALISSIMO_LIVE_API
+const base = process.env.GOALISSIMO_TEST_URL
+const suffix = randomUUID().slice(0, 8)
+const password = randomUUID()
+
+async function request(path, data, token, method = data ? 'POST' : 'GET') {
+  const response = await fetch(api + '/api/v1' + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: token }) },
+    body: JSON.stringify(data),
+  })
+  assert.ok(response.ok, path + ' ' + response.status)
+  if (path === '/auth/login') return response.headers.get('Authorization')
+  return response.status === 204 ? null : response.json()
+}
+
+async function register(username, role, fields, owner) {
+  const { id } = await request('/users/register', {
+    username, password, fullName: username, email: username + '@example.org',
+    gender: 'MALE', requestedRole: role, [role.toLowerCase()]: fields,
+  })
+  const login = () => request('/auth/login', { username, password })
+  if (owner) {
+    const application = await request('/users/role-applications', { role: 'ROLE_' + role }, await login())
+    await request('/users/role-applications/' + application.id + '/decision', { approved: true }, owner)
+  }
+  return { id, token: await login() }
+}
+
+test('Кабинет тренера на изолированном API', { skip: !api, timeout: 120000 }, async t => {
+  assert.match(api, /^http:\/\/127\.0\.0\.1:\d+$/)
+  assert.match(base, /^http:\/\/127\.0\.0\.1:\d+$/)
+  const { token: owner } = await register('owner-' + suffix, 'ORGANIZER', {})
+  const title = 'Атлант ' + suffix
+  const team = await request('/teams', { title }, owner)
+  const path = '/teams/' + team.id
+  const username = 'coach-' + suffix
+  const coach = await register(username, 'COACH', { teamId: team.id, qualificationLevel: 'A' }, owner)
+  await request(path + '/coaches/' + coach.id, undefined, owner, 'PUT')
+  for (let i = 0; i < 9; i++) await request('/teams', { title: suffix + ' ' + i + 'Б'.repeat(130) }, owner)
+
+  const { command, evaluate, expectVisible, viewport, fill, key, click } = await browser(t)
+  const visit = route => command('/url', { url: base + route })
+  const has = label => expectVisible('document.querySelector("main")?.innerText.includes(' + JSON.stringify(label) + ')')
+  const press = async label => {
+    const selector = `[...document.querySelectorAll('main button,main a')].find(b=>b.textContent==='${label}'&&!b.disabled&&b.offsetWidth)`
+    await expectVisible('!!' + selector)
+    await evaluate(selector + '.click()')
+  }
+  const widths = async () => {
+    for (const width of [768, 390, 1440]) {
+      await viewport(width)
+      await expectVisible('document.documentElement.scrollWidth <= innerWidth')
+    }
+  }
+  await viewport(1440)
+  await visit(path)
+  await expectVisible("location.pathname === '/login'")
+  await fill('username', username)
+  await fill('password', password)
+  await key('\uE007')
+  await has(title)
+  await click('a[href="/teams"]')
+  await has('Найти')
+  await fill('query', 'нет-' + suffix)
+  await press('Найти')
+  await has('Команды не найдены')
+  await fill('query', suffix)
+  await press('Найти')
+  await has('Далее')
+  await widths()
+  await press('Далее')
+  await has('Страница 2')
+  await click('main li a')
+  await expectVisible("document.querySelector('main h1').innerText.includes('" + suffix + "')")
+  await press('Все команды')
+  await has('Страница 2')
+  assert.equal(await evaluate("return document.querySelector('[name=query]').value"), suffix)
+  await visit('/teams?query=' + suffix + '+0')
+  await expectVisible("!!document.querySelector('main li a')")
+  await click('main li a')
+  await has('только тренеру этой команды')
+  assert.equal(await evaluate("return document.querySelector('main input[type=file]')"), null)
+  await visit(path)
+  await has('В составе пока нет футболистов')
+  await widths()
+  await click('main summary')
+  for (const color of ['red', 'blue']) {
+    await evaluate(`const el=document.querySelector('main input[type=file]')
+      const canvas=document.createElement('canvas'); canvas.width=canvas.height=16
+      const ctx=canvas.getContext('2d'); ctx.fillStyle='${color}'; ctx.fillRect(0,0,16,16)
+      const bytes=Uint8Array.from(atob(canvas.toDataURL().split(',')[1]),c=>c.charCodeAt(0))
+      const data=new DataTransfer(); data.items.add(new File([bytes],'club.png',{type:'image/png'}))
+      el.files=data.files; el.dispatchEvent(new Event('change',{bubbles:true}))`)
+    await press('Сохранить логотип')
+    await has('Логотип сохранён')
+    await command('/refresh')
+    await expectVisible("document.querySelector('main img')?.naturalWidth === 16")
+    await click('main summary')
+  }
+  const logs = await command('/se/log', { type: 'browser' })
+  assert.deepEqual(logs.filter(entry => entry.level === 'SEVERE'), [])
+})
