@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { eventNames, matchDay, matchTime } from '@/entities/match'
 import { loadEvents, loadMatch } from '@/entities/match/server'
 import { session } from '@/entities/session/server'
-import { AssignReferee, EventEditor } from '@/features/match-management'
+import { AssignReferee, EventEditor, ResultEditor } from '@/features/match-management'
 import { RenewSession } from '@/features/auth'
 import { isId } from '@/shared/api/page'
 import { forbidden } from '@/shared/api/server'
@@ -51,7 +51,8 @@ export async function MatchView({ id: raw, search, protocol = false }: {
   if (events.expired || access.expired) return <RenewSession />
   const editor = access.owner || (access.referee && match.refereeId !== null)
   const started = result.now >= Date.parse(match.start)
-  const editable = protocol && editor && started && events.value
+  const ended = result.now >= Date.parse(match.end)
+  const editable = protocol && editor && started && !!events.value
   const day = matchDay(match.start)
   const endDay = matchDay(match.end)
 
@@ -112,6 +113,27 @@ export async function MatchView({ id: raw, search, protocol = false }: {
             </ol>
           ) : <EmptyState message="Событий пока нет." />}
       </section>
+      {editable && (
+        <section className={styles.events}>
+          <h2 className={sections.subtitle}>Результат</h2>
+          {ended ? (
+            <div className={sections.toolbar}>
+              <p>{match.score ? 'После изменения голов подтвердите счёт повторно.' : 'Проверьте голы перед подтверждением.'}</p>
+              <ResultEditor match={match} />
+            </div>
+          ) : <p>Итог можно подтвердить после окончания матча. <a href={retry}>Обновить протокол</a></p>}
+        </section>
+      )}
+      {match.score && (
+        <nav className={sections.toolbar} aria-label="Итоги матча">
+          <Link href={catalogHref('/matches', { resultsQuery: match.competition }) + '#match-results'}>
+            Результаты турнира
+          </Link>
+          <Link href={catalogHref('/statistics', { query: match.firstTeam })}>Статистика · {match.firstTeam}</Link>
+          <Link href={catalogHref('/statistics', { query: match.secondTeam })}>Статистика · {match.secondTeam}</Link>
+          <Link href="/statistics?tab=players">Статистика футболистов</Link>
+        </nav>
+      )}
     </div>
   )
 }
