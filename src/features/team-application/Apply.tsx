@@ -35,6 +35,7 @@ export function Apply({ id, teams }: { id: number; teams: Team[] }) {
         <div className={styles.receipt} role="status">
           <strong>Заявка №{receipt} зарегистрирована</strong>
           <p>Участие команды подтверждает организатор. Уточните решение у него.</p>
+          <Link href={'/tournaments/' + id + '/teams/' + team + '/roster'}>Состав на турнир</Link>
           <Link href={'/teams/' + team}>Открыть команду</Link>
         </div>
       ) : <>
