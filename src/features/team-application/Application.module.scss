@@ -1,0 +1,20 @@
+.form {
+  display: grid;
+  gap: 16px;
+  max-width: 540px;
+  min-width: 0;
+  color: var(--muted);
+
+  button[type='submit'] { justify-self: start; }
+  [role='alert'] { color: var(--attention); }
+}
+
+.receipt {
+  background: var(--blue-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--primary);
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+}
