@@ -22,7 +22,7 @@ export function SearchForm({ action, name, label, placeholder, query, preserve, 
         <input key={key} type="hidden" name={key} value={value} />
       ))}
       <SearchField key={query} name={name} defaultValue={query} label={label} placeholder={placeholder} />
-      <Button type="submit" variant="secondary">Найти</Button>
+      <Button type="submit" variant="secondary" compact>Найти</Button>
     </Form>
   )
 }

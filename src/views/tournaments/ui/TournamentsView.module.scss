@@ -48,17 +48,21 @@
 .card .more {
   justify-self: stretch;
   padding: 7px 19px;
+  border: 1px solid var(--primary);
   border-radius: 8px;
+  background: var(--primary);
+  color: var(--paper);
   font-size: var(--caption-size);
-}
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: var(--surface-shadow);
+  transition: box-shadow var(--control-transition);
 
-.description {
-  grid-column: 1 / -1;
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--muted);
-  white-space: pre-line;
+  &:hover {
+    box-shadow: 0 0 0 2px var(--accent), var(--surface-shadow);
+  }
 }
 
 @media (max-width: 720px) {

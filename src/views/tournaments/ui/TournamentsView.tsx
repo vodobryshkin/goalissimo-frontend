@@ -5,7 +5,6 @@ import { forbidden } from '@/shared/api/server'
 import { catalogHref, pageParam, type CatalogQuery } from '@/shared/lib/catalog-query'
 import { EmptyState, ErrorState, PageNavigation } from '@/shared/ui'
 import sections from '@/shared/styles/section.module.scss'
-import { TournamentDescription } from './TournamentDescription'
 import styles from './TournamentsView.module.scss'
 
 const pageHref = (page: number) => catalogHref('/tournaments', { page: pageParam(page) })
@@ -49,7 +48,11 @@ export async function TournamentsView({ access, query }: { access?: string; quer
                         </div>
                         <div><dt>Команд по плану</dt><dd>{tournament.plannedTeamCount}</dd></div>
                       </dl>
-                      {tournament.description && <TournamentDescription description={tournament.description} />}
+                      <Link className={styles.more} prefetch={false}
+                        href={catalogHref('/tournaments/' + tournament.id, { fromPage: pageParam(query.page) })}
+                        aria-label={'Подробнее о турнире «' + tournament.title + '»'}>
+                        Подробнее
+                      </Link>
                     </article>
                   </li>
                 ))}

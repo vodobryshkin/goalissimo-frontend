@@ -37,7 +37,7 @@ export async function TournamentRoster({ id, team, filter }: { id: number; team:
       <form key={filter.query} action={path} className={styles.row} role="search">
         <SearchField name="query" label="Поиск футболиста" placeholder="Поиск по имени или фамилии"
           maxLength={120} defaultValue={filter.query} />
-        <Button type="submit" variant="secondary">Найти</Button>
+        <Button type="submit" variant="secondary" compact>Найти</Button>
         {(filter.query || filter.page > 0) && <Link href={path}>Сбросить</Link>}
       </form>
       {shown.length ? (
