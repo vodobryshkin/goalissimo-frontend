@@ -40,3 +40,8 @@
   font-size: var(--body-size);
   transition: box-shadow var(--control-transition), transform var(--control-transition);
 }
+
+.button.compact {
+  min-block-size: var(--compact-control-height);
+  padding-block: 0;
+}

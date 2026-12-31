@@ -7,7 +7,7 @@ export function SearchBar({ path, filter, label }: { path: string; filter: Searc
   return (
     <form action={path} role="search" className={styles.row} key={filter.query}>
       <SearchField name="query" label={label} placeholder={label} defaultValue={filter.query} maxLength={120} />
-      <Button type="submit">Найти</Button>
+      <Button type="submit" compact>Найти</Button>
       {(filter.query || filter.page > 0) && <Link href={path}>Сбросить</Link>}
     </form>
   )

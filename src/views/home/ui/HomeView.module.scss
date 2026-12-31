@@ -24,6 +24,20 @@
   }
 }
 
+.catalogLink {
+  padding: 8px 19px;
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+  background: var(--primary);
+  box-shadow: var(--surface-shadow);
+  color: var(--paper);
+  font-weight: 600;
+  line-height: 24px;
+  text-decoration: none;
+
+  &:hover { box-shadow: 0 0 0 2px var(--accent), var(--surface-shadow); }
+}
+
 @media (max-width: 800px) {
   .overview {
     grid-template-columns: minmax(0, 1fr);

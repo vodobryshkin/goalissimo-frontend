@@ -44,6 +44,72 @@ export function loadMatchResults(access: string, query: CatalogQuery) {
     readCatalogPage(data, query, readMatchResult))
 }
 
+function readTeamReference(value: unknown) {
+  if (!isRecord(value) || !isId(value.id) || typeof value.title !== 'string' || !value.title.trim()) return null
+  return { id: value.id, title: value.title }
+}
+
+function readTournamentPair(value: unknown) {
+  if (!isRecord(value) || !isRecord(value.tournament) || !isId(value.tournament.id)) return null
+  const firstTeam = readTeamReference(value.firstTeam)
+  const secondTeam = readTeamReference(value.secondTeam)
+  if (!firstTeam || !secondTeam || firstTeam.id === secondTeam.id) return null
+  return { tournamentId: value.tournament.id, firstTeam, secondTeam }
+}
+
+function readTournamentResult(value: unknown) {
+  const match = readMatchResult(value)
+  const pair = readTournamentPair(value)
+  if (!match || !pair) return null
+
+  return {
+    ...match,
+    tournamentId: pair.tournamentId,
+    firstTeamId: pair.firstTeam.id,
+    secondTeamId: pair.secondTeam.id,
+  }
+}
+
+type MatchTeamReference = NonNullable<ReturnType<typeof readTeamReference>>
+
+export async function loadUpcomingTournamentTeams(
+  access: string, id: number, title: string,
+): ReturnType<typeof loadPrivate<MatchTeamReference[]>> {
+  const teams = new Map<number, MatchTeamReference>()
+  let totalPages = 1
+  for (let page = 0; page < totalPages; page++) {
+    const query = { query: title, page, size: 100 }
+    const result = await loadPrivate('/matches/upcoming?' + catalogApiQuery(query), access, data =>
+      readCatalogPage(data, query, readTournamentPair))
+    if (!result.value) return result
+    for (const match of result.value.items) {
+      if (match.tournamentId !== id) continue
+      teams.set(match.firstTeam.id, match.firstTeam)
+      teams.set(match.secondTeam.id, match.secondTeam)
+    }
+    totalPages = result.value.totalPages
+  }
+  return { value: [...teams.values()] }
+}
+
+export type TournamentMatchResult = NonNullable<ReturnType<typeof readTournamentResult>>
+
+export async function loadTournamentResults(access: string, id: number, title: string): ReturnType<typeof loadPrivate<TournamentMatchResult[]>> {
+  const matches = new Map<number, TournamentMatchResult>()
+  let totalPages = 1
+  for (let page = 0; page < totalPages; page++) {
+    const query = { query: title, page, size: 100 }
+    const result = await loadPrivate('/matches/results?' + catalogApiQuery(query), access, data =>
+      readCatalogPage(data, query, readTournamentResult))
+    if (!result.value) return result
+    for (const match of result.value.items) {
+      if (match.tournamentId === id) matches.set(match.id, match)
+    }
+    totalPages = result.value.totalPages
+  }
+  return { value: [...matches.values()] }
+}
+
 function readDetails(data: unknown, id: number) {
   const match = readScheduledMatch(data)
   if (!match || match.id !== id || !isRecord(data) || !isRecord(data.tournament)

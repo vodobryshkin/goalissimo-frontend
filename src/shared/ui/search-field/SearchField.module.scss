@@ -1,4 +1,5 @@
 .field {
+  --control-height: var(--compact-control-height);
   position: relative;
   inline-size: min(100%, var(--search-width, 360px));
 

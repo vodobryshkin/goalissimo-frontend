@@ -1,7 +1,7 @@
+import Link from 'next/link'
 import { loadMatchResults, loadUpcomingMatches } from '@/entities/match/server'
 import { RenewSession } from '@/features/auth'
 import { forbidden } from '@/shared/api/server'
-import { Button } from '@/shared/ui'
 import { RecentResults } from '@/widgets/recent-results'
 import { UpcomingMatch } from '@/widgets/upcoming-match'
 import styles from './HomeView.module.scss'
@@ -19,7 +19,7 @@ export async function HomeView({ access }: { access?: string }) {
         <div className={styles.intro}>
           <h1>Футбольные турниры</h1>
           <p>Выберите турнир и узнайте, как подать заявку.</p>
-          <Button disabled title="Каталог турниров пока недоступен">Найти турнир</Button>
+          <Link className={styles.catalogLink} href="/tournaments">Найти турнир</Link>
         </div>
         <UpcomingMatch match={upcoming?.value?.items[0] ?? null} guest={!access}
           error={upcoming?.error} retryHref={upcoming?.error === forbidden ? undefined : '/'} />
