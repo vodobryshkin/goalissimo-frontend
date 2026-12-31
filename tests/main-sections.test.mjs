@@ -22,10 +22,21 @@ const completedMatch = {
   score: { firstTeamScore: 0, secondTeamScore: 3 },
 }
 
-test('Главная, независимые списки матчей и статистика через API', { timeout: 60000 }, async t => {
+test('Главная, каталоги турниров и матчей и статистика через API', { timeout: 60000 }, async t => {
   const calls = []
   let retry = false
   let allowSchedule = false
+  let catalogStatus = 200
+  const tournamentTitles = ['Кубок факультета по футболу', 'Турнир №2 — ' + 'ДлинноеНазвание'.repeat(12)]
+  let tournaments = Array.from({ length: 13 }, (_, index) => ({
+    id: 100 + index,
+    title: tournamentTitles[index] ?? 'Турнир №' + (index + 1),
+    description: index === 0 ? 'Турнир всех факультетов' : null,
+    format: index === 0 ? 'CUP_WITH_GROUP_STAGE' : 'CHAMPIONSHIP',
+    playersPerTeam: 7,
+    plannedTeamCount: 12,
+    startDate: index === 0 ? '2030-12-01' : null,
+  }))
   const base = await startApp(t, 3121, (req, res) => {
     const { pathname, searchParams } = new URL(req.url, 'http://127.0.0.1')
     const index = Number(searchParams.get('page') ?? 0)
@@ -51,6 +62,13 @@ test('Главная, независимые списки матчей и ста
       case '/api/v1/teams/mine':
       case '/api/v1/users/role-applications/mine': return reply(200, [])
       case '/api/v1/tournaments/mine': return reply(200, page([], 0))
+      case '/api/v1/tournaments':
+        if (catalogStatus !== 200) return reply(catalogStatus)
+        return reply(200, {
+          ...page(tournaments.slice(index * size, (index + 1) * size), Math.ceil(tournaments.length / size)),
+          size,
+          totalElements: tournaments.length,
+        })
       case '/api/v1/matches/upcoming':
         if (query === 'закрыто') return reply(403)
         if (query === 'пусто' || !allowSchedule) return reply(200, page([], 0))
@@ -77,7 +95,7 @@ test('Главная, независимые списки матчей и ста
     }
   })
 
-  const { command, click, evaluate, expectVisible, fill, viewport } = await browser(t)
+  const { command, click, evaluate, expectVisible, fill, key, viewport } = await browser(t)
   const open = path => command('/url', { url: base + path })
   const has = (text, selector = 'main') =>
     expectVisible(`document.querySelector(${JSON.stringify(selector)})?.innerText.includes(${JSON.stringify(text)})`)
@@ -89,7 +107,7 @@ test('Главная, независимые списки матчей и ста
     ['/', 'Расписание матчей доступно после входа.'],
     ['/matches', 'Результаты доступны после входа.'],
     ['/statistics', 'Статистика доступна после входа.'],
-    ['/tournaments', 'Каталог турниров пока недоступен.'],
+    ['/tournaments', 'Войдите, чтобы посмотреть каталог турниров.'],
   ]) {
     await open(path)
     await has(text)
@@ -169,4 +187,55 @@ test('Главная, независимые списки матчей и ста
   }
   await click('main a[href="/statistics?tab=violations"]')
   await has('Сводка нарушений пока недоступна.')
+
+  await viewport(1440)
+  await open('/')
+  await click('main a[href="/tournaments"]')
+  await has('Кубок факультета по футболу')
+  await has('Найдено 13 турниров')
+  const detailsButton = 'main article button[aria-expanded]'
+  await expectVisible(`document.querySelector('${detailsButton}')?.getAttribute('aria-expanded') === 'false'`)
+  assert.equal(await evaluate("return document.querySelector('main').innerText.includes('Турнир всех факультетов')"), false)
+  await click(detailsButton)
+  await has('Турнир всех факультетов')
+  await key('\uE007')
+  await expectVisible(`document.querySelector('${detailsButton}')?.getAttribute('aria-expanded') === 'false'`)
+  await has('Кубок с групповым этапом')
+  await has('01.12.2030')
+  await has('Не назначена')
+  assert.ok(matchCall('/api/v1/tournaments', null, 0, 12))
+  for (const width of [1440, 768, 390]) {
+    await viewport(width)
+    assert.ok(await evaluate('return document.documentElement.scrollWidth <= innerWidth'))
+  }
+  await click('main nav a[href="/tournaments?page=2"]')
+  await has('Турнир №13')
+  await has('Страница 2 из 2')
+  assert.ok(matchCall('/api/v1/tournaments', null, 1, 12))
+  await command('/back')
+  await has('Кубок факультета по футболу')
+  await command('/forward')
+  await has('Турнир №13')
+  await command('/refresh')
+  await has('Турнир №13')
+
+  catalogStatus = 503
+  await command('/refresh')
+  await has('Сервис недоступен')
+  catalogStatus = 200
+  await click('main a[href="/tournaments?page=2"]')
+  await has('Турнир №13')
+  await open('/tournaments?page=99')
+  await has('На этой странице турниров нет.')
+  await click('main a[href="/tournaments"]')
+  await has('Кубок факультета по футболу')
+
+  catalogStatus = 403
+  await command('/refresh')
+  await has('Доступ запрещён.')
+  assert.equal(await evaluate("return document.querySelector('main [role=alert]').parentElement.querySelector('a')"), null)
+  catalogStatus = 200
+  tournaments = []
+  await command('/refresh')
+  await has('Турниров пока нет.')
 })
