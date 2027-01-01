@@ -1,0 +1,28 @@
+@mixin pressable {
+  box-shadow: var(--button-shadow, var(--surface-shadow));
+  transition: color var(--control-transition), background-color var(--control-transition),
+    box-shadow var(--control-transition), translate var(--control-transition);
+
+  @media (hover: hover) {
+    &:where(:not(:disabled, :active)):hover {
+      translate: 0 var(--button-lift);
+      box-shadow: var(--raised-shadow);
+    }
+  }
+}
+
+@mixin link-surface {
+  box-shadow: var(--surface-shadow);
+  transition: color var(--control-transition), background-color var(--control-transition),
+    box-shadow var(--control-transition);
+
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: var(--raised-shadow);
+    }
+  }
+
+  &:focus-visible {
+    box-shadow: var(--raised-shadow);
+  }
+}

@@ -1,3 +1,5 @@
+@use '../../../shared/styles/interaction';
+
 .toolbar {
   --search-width: 336px;
 }
@@ -8,28 +10,25 @@
   gap: 12px;
 
   a {
+    @include interaction.link-surface;
+
+    --link-background: var(--paper);
+    --link-color: var(--text);
     display: inline-flex;
     align-items: center;
     min-height: 40px;
     padding: 8px 20px;
     border: 1px solid var(--input-border);
     border-radius: 8px;
-    background: var(--paper);
-    box-shadow: var(--surface-shadow);
-    color: var(--text);
     font-size: 14px;
     font-weight: 500;
     line-height: 22px;
-    text-decoration: none;
 
-    &:hover,
     &[aria-current] {
+      --link-background: var(--primary);
+      --link-hover-background: var(--primary-hover);
+      --link-color: var(--paper);
       border-color: var(--primary);
-    }
-
-    &[aria-current] {
-      background: var(--primary);
-      color: var(--paper);
     }
   }
 }

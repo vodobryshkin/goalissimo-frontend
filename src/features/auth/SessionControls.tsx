@@ -11,7 +11,7 @@ export function Logout() {
   const [error, setError] = useState('')
   return (
     <div>
-      <button className={styles.logout} disabled={pending} onClick={() => {
+      <button type="button" className={styles.logout} data-appearance="link" disabled={pending} onClick={() => {
         start(async () => setError(await actionResult(logout())))
       }}>{pending ? 'Выход…' : 'Выйти'}</button>
       {error && <p className={styles.error} role="alert">{error}</p>}

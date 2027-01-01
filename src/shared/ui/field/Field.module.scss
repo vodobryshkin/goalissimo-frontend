@@ -56,7 +56,8 @@
   background-color: var(--paper);
   color: var(--text);
   font: 400 var(--body-size) / 20px 'Inter Variable', sans-serif;
-  transition: background-color var(--control-transition), border-color var(--control-transition);
+  transition: background-color var(--control-transition), border-color var(--control-transition),
+    box-shadow var(--control-transition);
 
   &::placeholder {
     color: var(--muted);
@@ -71,8 +72,17 @@
   &:is(:focus, :open),
   &.file:focus-within {
     background-color: var(--paper);
-    border-color: var(--primary);
     outline: none;
+  }
+
+  &:is(:focus-visible, .file:has(input:focus-visible)) {
+    box-shadow: var(--raised-shadow);
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background-color: SelectedItem;
+      color: SelectedItemText;
+    }
   }
 
   &:where(:enabled, .file:has(input:enabled)):active {
@@ -86,13 +96,6 @@
 
   &[aria-invalid='true'] {
     border-color: var(--attention);
-  }
-
-  @media (forced-colors: active) {
-    &:is(:focus-visible, .file:has(input:focus-visible)) {
-      outline: 1px solid Highlight;
-      outline-offset: 1px;
-    }
   }
 }
 

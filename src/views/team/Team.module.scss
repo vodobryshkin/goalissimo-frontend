@@ -1,3 +1,5 @@
+@use '../../shared/styles/interaction';
+
 .page, .section, .panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -12,7 +14,6 @@
   h1 { font-size: clamp(25px, 3vw, 32px); line-height: 1.25; }
   h2 { font-size: 24px; line-height: 32px; }
   strong { color: var(--text); font-weight: 500; font-size: 16px; }
-  a { text-underline-offset: 4px; }
   > a { justify-self: start; }
   [role='alert'] { color: var(--attention); }
   summary { color: var(--primary); font-weight: 600; cursor: pointer; }
@@ -22,7 +23,7 @@
 .trail {
   margin-bottom: 16px;
   font-size: var(--caption-size);
-  a { color: inherit; }
+  a { --link-color: var(--muted); }
 }
 
 .identity, .row {
@@ -72,13 +73,11 @@
 .list li + li { border-top: 1px solid var(--border); }
 
 .action {
+  @include interaction.pressable;
+
   display: inline-block;
   padding: 8px 20px;
   border: 1px solid var(--primary);
   border-radius: 8px;
-  text-decoration: none;
   font-weight: 600;
-  box-shadow: var(--surface-shadow);
-
-  &:hover { background: var(--blue-surface); }
 }
