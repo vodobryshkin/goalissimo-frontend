@@ -1,3 +1,5 @@
+@use '../../shared/styles/interaction';
+
 .page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -7,7 +9,7 @@
   h1 { font-size: 32px; line-height: 40px; }
   h2 { font-size: 22px; line-height: 30px; }
   > a { justify-self: start; }
-  a { font-weight: 600; text-underline-offset: 4px; }
+  a { font-weight: 600; }
   strong { color: var(--text); }
   summary { color: var(--primary); cursor: pointer; font-weight: 600; }
   details[open] > summary { margin-bottom: 16px; }
@@ -69,18 +71,16 @@
   gap: 8px;
 
   a {
-    text-decoration: none;
+    @include interaction.link-surface;
+
     padding: 12px clamp(8px, 2vw, 16px);
     border: 1px solid var(--border);
     border-radius: 6px;
-    box-shadow: var(--surface-shadow);
-    color: var(--primary);
-
-    &:hover { background: var(--blue-surface); }
 
     &[aria-current] {
-      background: var(--primary);
-      color: var(--paper);
+      --link-background: var(--primary);
+      --link-hover-background: var(--primary-hover);
+      --link-color: var(--paper);
       border-color: var(--primary);
     }
   }

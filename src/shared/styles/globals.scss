@@ -1,15 +1,22 @@
+@use 'interaction';
+
 :root {
   --primary: #101f4e;
+  --primary-hover: color-mix(in srgb, var(--primary) 88%, var(--paper));
   --text: #262626;
   --muted: #535353;
   --subtle-text: #646464;
   --paper: #fff;
+  --neutral-surface: color-mix(in srgb, var(--text) 4%, var(--paper));
   --auth-surface: #fdfcfb;
   --surface: #fdfbf7;
   --disabled-surface: #fcfaf6;
   --border: #e4dfd8;
   --input-border: #837d76;
   --surface-shadow: 0 1px 2px rgb(16 31 78 / 6%), 0 3px 8px rgb(16 31 78 / 3%);
+  --raised-shadow: 0 3px 6px rgb(16 31 78 / 11%), 0 7px 16px rgb(16 31 78 / 7%);
+  --button-lift: -2px;
+  --focus-fill: linear-gradient(rgb(128 128 128 / 25%), rgb(128 128 128 / 25%));
   --blue-surface: #e9f3f8;
   --accent: #8eb7d0;
   --attention: #a1402c;
@@ -22,13 +29,14 @@
   --compact-control-height: 40px;
   --control-radius: 14px;
   --control-padding: 14px;
-  --control-hover: color-mix(in srgb, var(--text) 4%, var(--paper));
+  --control-hover: var(--neutral-surface);
   --control-transition: 220ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --control-transition: 0s;
+    --button-lift: 0px;
   }
 }
 
@@ -45,14 +53,29 @@ body {
   font: 400 var(--body-size) / 1.6 'Inter Variable', sans-serif;
   font-synthesis: none;
   overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
 }
 
 h1, h2, h3, p, ul {
   margin: 0;
 }
 
-h1, h2, h3, a {
+h1, h2, h3 {
   color: var(--primary);
+}
+
+:where(a[href], button[data-appearance='link']) {
+  color: var(--link-color, var(--primary));
+  background-color: var(--link-background, transparent);
+  text-decoration: none;
+  transition: color var(--control-transition), background-color var(--control-transition);
+
+  @media (hover: hover) {
+    &:hover:where(:not(:disabled)) {
+      color: color-mix(in srgb, var(--link-color, var(--primary)) 85%, var(--paper));
+      background-color: var(--link-hover-background, var(--link-background, transparent));
+    }
+  }
 }
 
 button, input {
@@ -63,7 +86,26 @@ button:enabled {
   cursor: pointer;
 }
 
-:focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 4px;
+:where(button:not(select button, [data-appearance='link']), summary) {
+  @include interaction.pressable;
+}
+
+summary {
+  --button-shadow: none;
+}
+
+:focus {
+  outline: none;
+}
+
+:is(a[href], button, summary, [tabindex]):focus-visible {
+  background-image: var(--focus-fill);
+}
+
+@media (forced-colors: active) {
+  :is(a[href], button, summary, [tabindex]):focus-visible {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
 }

@@ -31,8 +31,7 @@
   }
 
   &:has(input:focus-visible) {
-    outline: 1px solid var(--primary);
-    outline-offset: 2px;
+    box-shadow: var(--raised-shadow);
   }
 
   &:has(input:disabled) {
@@ -48,7 +47,10 @@
     }
 
     &:has(input:focus-visible) {
-      outline-color: Highlight;
+      forced-color-adjust: none;
+      background-color: ButtonFace;
+      color: ButtonText;
+      font-weight: 700;
     }
   }
 }

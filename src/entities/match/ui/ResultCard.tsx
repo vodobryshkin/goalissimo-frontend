@@ -1,15 +1,17 @@
 import { matchDay, type MatchResult } from '../model/match'
-import styles from './ResultCard.module.scss'
+import styles from './MatchCard.module.scss'
 
 export function ResultCard({ match, showDate }: { match: MatchResult; showDate?: boolean }) {
   return (
-    <div className={styles.card}>
-      <small className={styles.details}>
+    <article className={styles.card}>
+      <div className={`${styles.teams} ${styles.result}`}>
+        <p>{match.firstTeam} <strong className={styles.score}>{match.firstTeamScore}</strong></p>
+        <p>{match.secondTeam} <strong className={styles.score}>{match.secondTeamScore}</strong></p>
+      </div>
+      <p className={styles.details}>
         {match.competition}
         {showDate && <> · <time dateTime={match.end}>{matchDay(match.end)}</time></>}
-      </small>
-      <p>{match.firstTeam} <strong>{match.firstTeamScore}</strong></p>
-      <p>{match.secondTeam} <strong>{match.secondTeamScore}</strong></p>
-    </div>
+      </p>
+    </article>
   )
 }

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { matchDay, matchTime, ResultCard, type ScheduledMatch } from '@/entities/match'
+import { matchDay, ResultCard, ScheduledCard, type ScheduledMatch } from '@/entities/match'
 import { loadMatchResults, loadPendingResults, loadUpcomingMatches } from '@/entities/match/server'
 import { currentUser } from '@/entities/session/server'
 import { RenewSession } from '@/features/auth'
@@ -39,18 +39,6 @@ function MatchGroups<T extends ScheduledMatch>({ matches, date, render, results 
         </div>
       ))}
     </div>
-  )
-}
-
-function ScheduledCard({ match, pending = false }: { match: ScheduledMatch; pending?: boolean }) {
-  const time = pending ? match.end : match.start
-  return (
-    <article className={styles.card}>
-      <time dateTime={time}>{matchTime(time)} МСК</time>
-      <p className={styles.teams}>{match.firstTeam}<br />{match.secondTeam}</p>
-      <p className={styles.venue}>{match.competition} · {match.venue}</p>
-      {pending && <p className={styles.protocolLink}>Заполнить протокол</p>}
-    </article>
   )
 }
 

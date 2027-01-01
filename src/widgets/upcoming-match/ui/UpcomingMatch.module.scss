@@ -35,16 +35,23 @@
     background: var(--accent);
     padding: 3px 9px;
     border-radius: 5px;
-    box-shadow: var(--surface-shadow);
+    font-size: var(--caption-size);
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
   }
 }
 
 .teams {
-  font-size: clamp(22px, 2.2vw, 30px);
-  font-weight: 700;
-  line-height: 1.2;
-  margin-bottom: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  margin-bottom: 4px;
   color: var(--primary);
+
+  + p {
+    font-size: var(--caption-size);
+    line-height: 20px;
+  }
 }
 
 .notice {
@@ -59,7 +66,6 @@
   border-top: 1px solid var(--border);
 
   a {
-    color: var(--primary);
     font-weight: 600;
     font-size: var(--body-size);
     line-height: 32px;
@@ -71,10 +77,4 @@
     min-height: auto;
     padding: 20px;
   }
-}
-
-.teams a {
-  text-decoration: none;
-
-  &:hover { text-decoration: underline; }
 }

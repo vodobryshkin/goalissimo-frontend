@@ -27,8 +27,7 @@
 }
 
 .logout {
-  color: var(--muted);
-  background: transparent;
+  --link-color: var(--muted);
   border: 0;
   padding: 8px 0;
 }
@@ -80,11 +79,6 @@
   a {
     margin-left: 4px;
     font-weight: 600;
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
   }
 }
 

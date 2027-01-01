@@ -1,3 +1,5 @@
+@use '../../shared/styles/interaction';
+
 .page {
   display: grid;
   gap: 32px;
@@ -94,14 +96,14 @@
   }
 
   > a {
+    @include interaction.pressable;
+
     justify-self: start;
     padding: 7px 19px;
     font-weight: 600;
-    text-decoration: none;
     border: 1px solid var(--primary);
     background: var(--paper);
     border-radius: 6px;
-    box-shadow: var(--surface-shadow);
   }
 }
 

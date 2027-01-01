@@ -11,10 +11,7 @@
   font-size: 13px;
 
   a {
-    color: var(--muted);
-    text-decoration: none;
-
-    &:hover { text-decoration: underline; }
+    --link-color: var(--muted);
   }
 
   span:last-child {
@@ -56,10 +53,10 @@
   display: grid;
   gap: 20px;
   padding: 24px;
-  background: var(--auth-surface);
+  background: var(--neutral-surface);
 
   p {
-    color: var(--muted);
+    color: var(--primary);
     white-space: pre-line;
   }
 
@@ -129,8 +126,7 @@
     cursor: pointer;
     list-style: none;
     text-align: center;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    font-weight: 600;
 
     &::-webkit-details-marker { display: none; }
   }
@@ -178,7 +174,7 @@
   :is(th, td):nth-child(2) { width: 12%; }
   :is(th, td):nth-child(3) { width: 15%; }
   td { white-space: nowrap; }
-  a { color: var(--text); text-underline-offset: 3px; }
+  a { --link-color: var(--text); }
 }
 
 .hint {

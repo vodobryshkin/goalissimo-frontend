@@ -1,3 +1,5 @@
+@use '../../../shared/styles/interaction';
+
 .list, .groups {
   display: grid;
   gap: 16px;
@@ -7,24 +9,19 @@
 .day, .resultsDay {
   display: grid;
   gap: 12px;
-}
-
-.day {
   padding: clamp(12px, 2vw, 18px);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--neutral-surface);
 
   h3 {
-    color: var(--attention);
-    font-size: 18px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
   }
 }
 
-.resultsDay h3 {
-  padding: 6px 12px;
-  border-radius: 6px;
-  background: var(--blue-surface);
-  font-size: var(--caption-size);
+.day h3 {
+  color: var(--attention);
 }
 
 .cards {
@@ -44,51 +41,13 @@
 }
 
 .link {
+  @include interaction.link-surface;
+
   display: block;
   height: 100%;
-  text-decoration: none;
   border-radius: var(--radius);
 
-  &:hover { outline: 2px solid var(--accent); }
-}
-
-.card {
-  display: grid;
-  align-content: start;
-  gap: 10px;
-  block-size: 100%;
-  padding: 16px;
-  background: var(--paper);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--surface-shadow);
-
-  time {
-    justify-self: start;
-    padding: 2px 14px;
-    background: var(--blue-surface);
-    border-radius: 6px;
-    color: var(--primary);
-    font-size: 20px;
-    font-weight: 700;
+  &:focus-visible > :only-child {
+    background-image: var(--focus-fill);
   }
-}
-
-.teams {
-  color: var(--primary);
-  font-weight: 600;
-}
-
-.venue {
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: var(--caption-size);
-}
-
-.protocolLink {
-  color: var(--primary);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
