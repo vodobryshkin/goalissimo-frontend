@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { eventNames, matchDay, matchTime } from '@/entities/match'
+import { eventNames, matchDay, matchListParams, matchTime } from '@/entities/match'
 import { loadEvents, loadMatch } from '@/entities/match/server'
 import { session } from '@/entities/session/server'
 import { AssignReferee, EventEditor, ResultEditor } from '@/features/match-management'
@@ -13,22 +13,9 @@ import sections from '@/shared/styles/section.module.scss'
 import { matchAccess } from './access'
 import styles from './MatchView.module.scss'
 
-function matchLinks(id: number, search: SearchParams) {
-  const params: Record<string, string> = {}
-  for (const key of ['upcomingQuery', 'upcomingPage', 'resultsQuery', 'resultsPage']) {
-    const value = search[key]
-    if (typeof value === 'string') params[key] = value
-  }
-  const from = typeof search.from === 'string' ? search.from : ''
-  const card = catalogHref('/matches/' + id, { ...params, from })
-  const protocol = catalogHref('/matches/' + id + '/protocol', { ...params, from })
-  return { card, protocol, list: catalogHref('/matches', params), from }
-}
-
-export async function MatchView({ id: raw, search, protocol = false }: {
+export async function MatchView({ id: raw, search }: {
   id: string
   search: SearchParams
-  protocol?: boolean
 }) {
   const id = Number(raw)
   if (!/^[1-9]\d*$/.test(raw) || !isId(id)) notFound()
@@ -37,8 +24,11 @@ export async function MatchView({ id: raw, search, protocol = false }: {
     <EmptyState message="Войдите, чтобы открыть матч."><Link href="/login">Войти</Link></EmptyState>
   )
 
-  const { card, list, from, protocol: protocolHref } = matchLinks(id, search)
-  const retry = protocol ? protocolHref : card
+  const params = matchListParams(search)
+  const from = typeof search.from === 'string' ? search.from : ''
+  const retry = catalogHref('/matches/' + id, { ...params, from })
+  const listAnchor = from === 'results' ? '#match-results' : from === 'pending' ? '#pending-results' : ''
+  const list = catalogHref('/matches', params) + listAnchor
   const result = await loadMatch(tokens.access, id)
   if (result.expired) return <RenewSession />
   if (result.missing) notFound()
@@ -52,18 +42,17 @@ export async function MatchView({ id: raw, search, protocol = false }: {
   const editor = access.owner || (access.referee && match.refereeId !== null)
   const started = result.now >= Date.parse(match.start)
   const ended = result.now >= Date.parse(match.end)
-  const editable = protocol && editor && started && !!events.value
+  const editable = editor && started && !!events.value
   const day = matchDay(match.start)
   const endDay = matchDay(match.end)
 
   return (
     <div className={sections.page}>
       <div className={sections.toolbar}>
-        <h1 className={sections.title}>{protocol ? 'Протокол матча' : 'Матч'} №{id}</h1>
-        {protocol ? <Link href={card}>К карточке матча</Link>
-          : from === 'home' ? <Link href="/">На главную</Link>
+        <h1 className={sections.title}>Матч №{id}</h1>
+        {from === 'home' ? <Link href="/">На главную</Link>
           : from === 'schedule' ? <Link href={'/tournaments/' + match.tournamentId + '/schedule'}>К расписанию турнира</Link>
-          : <Link href={list + (from === 'results' ? '#match-results' : '')}>К списку матчей</Link>}
+          : <Link href={list}>К списку матчей</Link>}
       </div>
       <section className={styles.summary}>
         <h2>{match.competition}</h2>
@@ -78,23 +67,23 @@ export async function MatchView({ id: raw, search, protocol = false }: {
           <time dateTime={match.end}>{day !== endDay && endDay + ' · '}{matchTime(match.end)}</time> МСК
         </p>
         <p>{match.venue}</p>
+        <p><Link href="#protocol">Открыть протокол</Link></p>
       </section>
       <div className={sections.toolbar}>
         <strong>{match.refereeId ? 'Судья №' + match.refereeId : 'Судья не назначен'}</strong>
-        {!protocol && access.owner && <AssignReferee id={id} refereeId={match.refereeId} />}
+        {access.owner && <AssignReferee id={id} refereeId={match.refereeId} />}
         {access.error && <ErrorState message={access.error} retryHref={retry} />}
       </div>
-      <section className={styles.events}>
+      <section id="protocol" className={styles.events} aria-labelledby="match-events-title">
         <div className={sections.toolbar}>
-          <h2 className={sections.subtitle}>События матча</h2>
-          {!protocol && <Link href={protocolHref}>Открыть протокол</Link>}
+          <h2 id="match-events-title" className={sections.subtitle}>События матча</h2>
           {editable && <EventEditor id={id} />}
         </div>
-        {protocol && !access.owner && (
+        {!access.owner && (
           <p>Изменять протокол могут владелец турнира и назначенный судья.
             {editor && ' Сервер проверит назначение при сохранении.'}</p>
         )}
-        {protocol && editor && !started && (
+        {editor && !started && (
           <p>События можно добавлять с начала матча. <a href={retry}>Обновить протокол</a></p>
         )}
         {events.error ? <ErrorState message={events.error} retryHref={events.error === forbidden ? undefined : retry} />

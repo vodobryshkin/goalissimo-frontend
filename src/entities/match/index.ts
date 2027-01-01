@@ -1,5 +1,6 @@
 export { outcomeNames, matchesScore } from './model/outcome'
 export type { ScheduledMatch, MatchResult } from './model/match'
 export { matchDay, matchTime } from './model/match'
+export { matchListParams } from './model/navigation'
 export { ResultCard } from './ui/ResultCard'
 export { eventNames, isEventType, type MatchEvent } from './model/event'

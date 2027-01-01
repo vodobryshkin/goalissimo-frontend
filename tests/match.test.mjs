@@ -17,7 +17,9 @@ test('Карточка матча, назначение судьи, событи
   const assignments = []
   const writes = []
   const scores = []
+  const pendingRequests = []
   let deny = false
+  let pendingOffline = false
   const base = await startApp(t, 3124, async (req, res) => {
     const { pathname, searchParams } = new URL(req.url, 'http://127.0.0.1')
     const page = Number(searchParams.get('page'))
@@ -71,8 +73,18 @@ test('Карточка матча, назначение судьи, событи
     switch (pathname) {
       case '/api/v1/tournaments/7/teams': return owner ? reply(200, { participants: [], availableTeams: [] }) : reply(403)
       case '/api/v1/auth/me': return reply(200, user)
-      case '/api/v1/matches/results': return reply(200, { items: [match], page, totalPages: 3 })
+      case '/api/v1/matches/results': return reply(200, { items: match.score ? [match] : [], page, totalPages: 3 })
       case '/api/v1/matches/upcoming': return reply(200, { items: [], page, totalPages: 2 })
+      case '/api/v1/matches/pending-results': {
+        const query = searchParams.get('query')
+        pendingRequests.push({ query, page })
+        if (pendingOffline) return reply(503)
+        const matchesQuery = [match.tournament, match.firstTeam, match.secondTeam]
+          .some(item => item.title.toLowerCase().includes(query.toLowerCase()))
+        const allowed = owner || (user.roles.includes('ROLE_REFEREE') && !deny && match.refereeId)
+        const found = allowed && !match.score && Date.parse(match.end) <= Date.now() && matchesQuery
+        return reply(200, { items: found && page === 0 ? [match] : [], page, totalPages: found ? 1 : 0 })
+      }
       case '/api/v1/matches/12': return offline ? reply(503) : reply(200, match)
       default: return reply(404)
     }
@@ -97,6 +109,8 @@ test('Карточка матча, назначение судьи, событи
   const list = '/matches?upcomingQuery=A&upcomingPage=2&resultsQuery=B&resultsPage=3'
   await open(list)
   await has('Волга')
+  assert.equal(await evaluate("return !!document.querySelector('#pending-results')"), false)
+  assert.equal(pendingRequests.length, 0)
   await click('main a[href^="/matches/12"]')
   await has('Событий пока нет')
   await has('0:0')
@@ -156,23 +170,64 @@ test('Карточка матча, назначение судьи, событи
   await has('Судья №69')
   assert.deepEqual(assignments, [66, 67, 68, 69].map(refereeId => ({ refereeId })))
 
+  match.score = null
+  await open('/account')
+  await has('Матчи и расписание')
+  await click('main a[href="/matches"]')
+  await has('Ожидают результата')
+  await has('Заполнить протокол')
+  await expectVisible("document.querySelector('#match-results').nextElementSibling.id === 'pending-results'")
+  await widths()
+  await open('/matches?resultsQuery=Лига&pendingQuery=Север&pendingPage=2#pending-results')
+  await has('К первой странице')
+  await click('#pending-results a[href$="#pending-results"]')
+  await has('Заполнить протокол')
+  assert.ok(pendingRequests.some(item => item.query === 'Север' && item.page === 1))
+  assert.equal(await evaluate("return new URLSearchParams(location.search).get('resultsQuery')"), 'Лига')
+  await fill('pendingQuery', 'Кубок')
+  await click('#pending-results button[type="submit"]')
+  await expectVisible("new URLSearchParams(location.search).get('pendingQuery') === 'Кубок'")
+  assert.equal(await evaluate('return location.hash'), '#pending-results')
+  await has('Заполнить протокол')
+  await click('#pending-results a[href$="#protocol"]')
+  await expectVisible("location.pathname === '/matches/12' && location.hash === '#protocol'")
+  await has('К списку матчей')
+  await click('main a[href$="#pending-results"]')
+  await has('Заполнить протокол')
+  pendingOffline = true
+  await command('/refresh')
+  await has('Сервис недоступен')
+  await has('Расписание на ближайшие дни')
+  pendingOffline = false
+  await click('#pending-results a[href*="pendingQuery="]:not([href*="#"])')
+  await has('Заполнить протокол')
+
   const protocol = '/matches/12/protocol'
   const start = match.start
   const end = match.end
   match.start = '2099-03-20T10:00:00Z'
   match.end = '2099-03-20T11:00:00Z'
-  await click('main a[href="/matches/12/protocol"]')
+  await open(protocol + '?from=schedule')
   await has('События можно добавлять с начала матча')
-  assert.equal(await evaluate("return !!document.querySelector('main button')"), false)
+  await expectVisible("location.pathname === '/matches/12' && location.hash === '#protocol'")
+  assert.equal(await evaluate("return !!document.querySelector('#protocol button')"), false)
+  await has('К расписанию турнира')
   match.start = start
   match.end = end
   owner = false
   await open(protocol)
   await has('Изменять протокол могут')
   assert.equal(await evaluate("return !!document.querySelector('main button')"), false)
-  user.roles.push('ROLE_REFEREE')
+  user.roles = ['ROLE_REFEREE']
   deny = true
+  await open('/matches')
+  await has('Матчей, ожидающих результата, пока нет')
+  deny = false
   await command('/refresh')
+  await has('Заполнить протокол')
+  await click('#pending-results a[href$="#protocol"]')
+  await expectVisible("location.pathname === '/matches/12' && location.hash === '#protocol'")
+  deny = true
   await press('Добавить событие')
   await fill('playerId', '99')
   await fill('description', 'Удар в угол')
@@ -248,11 +303,17 @@ test('Карточка матча, назначение судьи, событи
   await has('Подтвердить результат могут')
   deny = false
   await press('Подтвердить')
-  await has('0:0')
-  await has('Изменить результат')
+  await expectVisible("location.pathname === '/matches' && location.hash === '#match-results'")
+  await expectVisible(`[...document.querySelectorAll('#match-results a[href^="/matches/12"] strong')]
+    .map(score => score.textContent).join(':') === '0:0'`)
+  await has('Матчей, ожидающих результата, пока нет')
+  assert.equal(await evaluate("return !!document.querySelector('#pending-results a[href$=\"#protocol\"]')"), false)
   assert.deepEqual(scores.at(-1), { firstTeamScore: 0, secondTeamScore: 0, result: 'SECOND_TEAM_WIN_PENALTIES' })
-  await click('main a[href="/matches/12"]')
+  await click('#match-results a[href^="/matches/12"]')
   await has('Открыть протокол')
+  await has('Изменить результат')
   await has('0:0')
   await widths()
+  const logs = await command('/log', { type: 'browser' })
+  assert.deepEqual(logs.filter(row => row.level === 'SEVERE' && row.source !== 'network'), [])
 })

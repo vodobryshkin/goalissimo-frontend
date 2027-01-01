@@ -172,8 +172,8 @@ test('Главная, каталоги турниров и матчей и ст�
     await viewport(width)
     assert.ok(await evaluate('return document.documentElement.scrollWidth <= innerWidth'))
   }
-  const schedule = 'section[aria-labelledby=upcoming-matches]'
-  const results = 'section[aria-labelledby=match-results]'
+  const schedule = '#upcoming-matches'
+  const results = '#match-results'
   await click(results + ' nav a:last-child')
   await has('Страница 2 из 2', results)
   await click(schedule + ' nav a:last-child')

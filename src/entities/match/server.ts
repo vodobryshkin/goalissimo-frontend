@@ -44,6 +44,11 @@ export function loadMatchResults(access: string, query: CatalogQuery) {
     readCatalogPage(data, query, readMatchResult))
 }
 
+export function loadPendingResults(access: string, query: CatalogQuery) {
+  return loadPrivate('/matches/pending-results?' + catalogApiQuery(query), access, data =>
+    readCatalogPage(data, query, readScheduledMatch))
+}
+
 function readTeamReference(value: unknown) {
   if (!isRecord(value) || !isId(value.id) || typeof value.title !== 'string' || !value.title.trim()) return null
   return { id: value.id, title: value.title }

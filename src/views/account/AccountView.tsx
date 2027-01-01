@@ -76,7 +76,10 @@ export async function AccountView({ user, access, page }: {
           <h3>Заявить команду на турнир</h3>
           <TournamentNumber />
         </div>}
-        {organizer && <Link href="/tournaments/new">Создать турнир</Link>}
+        {organizer && <div className={styles.organizerLinks}>
+          <Link href="/tournaments/new">Создать турнир</Link>
+          <Link href="/matches">Матчи и расписание</Link>
+        </div>}
         <div className={styles.panel}>
           {competitions.error && <p role="alert">{competitions.error} {retry}</p>}
           {tournaments && (

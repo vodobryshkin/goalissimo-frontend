@@ -1,9 +1,9 @@
-import type { Metadata } from 'next'
-import { MatchView } from '@/views/match'
-
-export const metadata: Metadata = { title: 'Протокол матча — Goalissimo' }
+import { redirect } from 'next/navigation'
+import { matchListParams } from '@/entities/match'
+import { catalogHref } from '@/shared/lib/catalog-query'
 
 export default async function ProtocolPage({ params, searchParams }: PageProps<'/matches/[id]/protocol'>) {
-  const { id } = await params
-  return <MatchView id={id} search={await searchParams} protocol />
+  const [{ id }, search] = await Promise.all([params, searchParams])
+  const from = typeof search.from === 'string' ? search.from : ''
+  redirect(catalogHref('/matches/' + encodeURIComponent(id), { ...matchListParams(search), from }) + '#protocol')
 }
