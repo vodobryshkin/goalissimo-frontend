@@ -41,7 +41,9 @@ export async function browser(t) {
     assert.fail(condition)
   }
   const fill = async (name, text) => {
-    const element = await command('/element', { using: 'css selector', value: ':is(input,textarea,select)[name="' + name + '"]' })
+    const element = await command('/element', {
+      using: 'css selector', value: ':is(input:not([type=hidden]),textarea,select)[name="' + name + '"]',
+    })
     const path = '/element/' + element['element-6066-11e4-a52e-4f735466cecf']
     await command(path + '/clear')
     await command(path + '/value', { text })

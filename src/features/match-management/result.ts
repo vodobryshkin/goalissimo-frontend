@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { redirect, RedirectType } from 'next/navigation'
 import { matchesScore } from '@/entities/match'
 import { mutate } from '@/entities/session/mutation'
 import { isCount, isId } from '@/shared/api/page'
@@ -30,8 +31,8 @@ export async function confirmResult(id: number, data: FormData) {
   if (!response) return error
   if (!response.ok) return matchError(response)
   if (response.status !== 204) return invalidResponse
-  for (const path of ['/', '/matches', '/matches/' + id, '/matches/' + id + '/protocol', '/statistics']) {
+  for (const path of ['/', '/matches', '/matches/' + id, '/statistics']) {
     revalidatePath(path)
   }
-  return ''
+  redirect('/matches#match-results', RedirectType.replace)
 }

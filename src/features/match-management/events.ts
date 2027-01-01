@@ -30,7 +30,6 @@ async function checkCurrent(path: string, previous: MatchEvent) {
 
 function refresh(id: number) {
   revalidatePath('/matches/' + id)
-  revalidatePath('/matches/' + id + '/protocol')
   revalidatePath('/statistics')
 }
 
